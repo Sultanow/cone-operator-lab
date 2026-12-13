@@ -128,14 +128,7 @@ Using $\chi(S)=2-2g-3$ gives independently
  g=3.
 \]
 
-The area of the complete cusped hyperbolic surface is equally transparent (Gauss--Bonnet; see also \cite[p.~5 (internal p.~3), Sec.~1.1]{Borthwick2012Hyperbolic}).  An ideal hyperbolic triangle has area $\pi$, so
-\[
- \operatorname{Area}(S)=14\pi=43.9823\ldots.
-\]
-This agrees with Gauss--Bonnet for a genus-$3$ surface with $3$ cusps:
-\[
- \operatorname{Area}(S)=2\pi(2g-2+V)=2\pi(4+3)=14\pi.
-\]
+An ideal triangle has area $\pi$ by the angle-deficit formula \cite[p.~5, Sec.~1.1]{Borthwick2012Hyperbolic}, so $\operatorname{Area}(S)=14\pi=43.9823\ldots$, in agreement with $\operatorname{Area}=-2\pi\chi$ \cite[p.~28, after Thm.~6.1]{Borthwick2012Hyperbolic} for $\chi(S)=-7$.
 
 \subsection*{2.1 A three-dimensional visualization of the same ribbon surface}
 The ribbon graph determines an abstract surface, but it does not come with a preferred embedding into ordinary Euclidean three-space.  Nevertheless, it is useful to construct a three-dimensional model in which the handles and the three cusp ends can be inspected interactively.  The visualization used here is built directly from the same permutation data $(\sigma,\tau)$ as the calculation above; it is therefore not an unrelated genus-$3$ illustration.  What is exact is the combinatorics and topology of the surface.  The particular shape seen in $\mathbb R^3$ is a visualization map and must not be confused with an isometric embedding of the hyperbolic metric. In particular, spectral layout, repulsion, subdivision and smoothing do not guarantee an injective map: triangle intersections may remain. The abstract mesh, rather than its Euclidean image, carries the topology.
@@ -154,7 +147,7 @@ Before any rendering is performed the program verifies
 \]
 and hence $g=3$ by either the compact or punctured Euler formula.  This is a useful safeguard: the three-dimensional picture is generated only after the combinatorial surface has passed the same topology checks as the pencil-and-paper calculation.
 
-To obtain a readable embedding, the vertices of this exact triangulated complex are first placed in $\mathbb R^3$ using the first three nonconstant eigenvectors of the combinatorial graph Laplacian of the mesh.  This \emph{spectral embedding} is used only as a geometric layout device; these eigenvectors are not the Laplace--Beltrami eigenfunctions computed in Steps~3 and~5.  A mild Laplacian relaxation then removes unnecessary distortion while the three boundary components are kept identifiable.
+To obtain a readable embedding, the vertices of this exact triangulated complex are first placed in $\mathbb R^3$ using the first three nonconstant eigenvectors of the combinatorial graph Laplacian $L=D-A$ of the mesh \cite[p.~226, Eq.~(8.1)]{Borthwick2020Spectral}.  This \emph{spectral embedding} is used only as a geometric layout device; these eigenvectors are not the Laplace--Beltrami eigenfunctions computed in Steps~3 and~5.  A mild Laplacian relaxation then removes unnecessary distortion while the three boundary components are kept identifiable.
 
 For visual clarity each boundary component is extended by a sequence of open rings whose radius increases smoothly with the distance from the compact core.  These extensions produce the three visible trumpet-shaped ends.  Topologically they are just collars attached to the existing boundary circles, so they do not change the genus or the number of ends.  Finally the triangular mesh is subdivided and smoothed, and the surface is rendered with a light material and fine mesh edges.  The complete visualization chain is therefore
 \[
@@ -176,11 +169,7 @@ The final model may be rotated, zoomed, and inspected interactively.  It can als
 \end{figure}
 
 \section{Step 3: the cusped spectral problem}
-A complete finite-area cusped hyperbolic surface does \emph{not} have the same spectral structure as a compact surface.  Its continuous spectrum starts at
-\[
- \frac14,
-\]
-and it may additionally possess finitely many square-integrable eigenvalues below $1/4$ (including the constant zero mode), as well as embedded eigenvalues above the threshold \cite[Sec.~1, advance-access pp.~3--4; Sec.~6.3, p.~18]{LevitinStrohmaier2021}. A small $L^2$ eigenfunction need not be cuspidal in the strict sense of having zero constant Fourier mode.  Therefore the natural low-energy question is:
+A complete finite-area cusped hyperbolic surface does \emph{not} have the spectral structure of a compact surface: the absolutely continuous spectrum is $[1/4,\infty)$, with discrete spectrum in $[0,\infty)$ \cite[p.~18, Thm.~3.5]{Borthwick2012Hyperbolic}; below $1/4$ there are finitely many $L^2$ eigenvalues (including the zero mode), and embedded eigenvalues may occur above it \cite[Sec.~1, advance-access pp.~3--4; Sec.~6.3, p.~18]{LevitinStrohmaier2021}. Embedded eigenvalues come from cusp forms, whereas an eigenvalue below $1/4$ need not \cite[p.~20, Sec.~4.1]{Borthwick2012Hyperbolic}.  Therefore the natural low-energy question is:
 \begin{quote}
 Does this particular surface have a positive discrete $L^2$ eigenvalue below $1/4$, and if so, where?
 \end{quote}
@@ -198,7 +187,7 @@ Thus the ideal cut is $Y=k/L_0$. On the logarithmic mesh we instead use
 \[
  J=\max(0,\operatorname{round}(\log(k/L_0)/h)),\quad
  Y=e^{Jh},\quad L=k/Y.
-\] Each removed infinite tail has area $\int_Y^\infty k y^{-2}\,dy=L$.
+\] Each removed tail has area $k/Y=L$ (cf.\ $\operatorname{Vol}(C_Y)=1/Y$ for unit width, \cite[p.~855, Sec.~2.2]{LeMassonSahlsten2024}).
 For the finest pilot mesh $h=0.08$, the three actual cut lengths are
 \[
 0.97829,\qquad0.99906,\qquad1.02664,
@@ -214,39 +203,18 @@ The exact area of the truncated thick part is therefore
 The discrete finite-element area is $41.00374$, a relative discrepancy of about $6.2\times10^{-4}$.
 
 \subsection*{3.2 The finite-element matrices}
-On each Euclidean chart triangle $T_e$ with area $A_e$, P1 basis functions give the familiar local stiffness matrix
-\[
- (K_e)_{ij}=A_e\,\nabla\phi_i\cdot\nabla\phi_j.
-\]
-Because Dirichlet energy is conformally invariant in two dimensions, the hyperbolic metric enters the mass matrix rather than the stiffness matrix.  For constant local density $\rho_e$ the elementary mass formula is
-\[
- M_e\approx \frac{\rho_e A_e}{12}
- \begin{pmatrix}
- 2&1&1\\1&2&1\\1&1&2
- \end{pmatrix}.
-\]
-The implementation instead integrates the varying chart density using six-point degree-four quadrature. After identification of matching boundary degrees of freedom and global assembly, the linear discrete eigenproblem for the truncated Neumann problem or the compact problem is
-\[
- Ku=\lambda Mu.
-\]
+With P1 basis functions $\phi_i$ the discrete problem $Ku=\lambda Mu$ (truncated Neumann or compact) is the Rayleigh--Ritz method with $K_{ij}=\langle\nabla\phi_i,\nabla\phi_j\rangle$ and $M_{ij}=\langle\phi_i,\phi_j\rangle$ \cite[p.~149, Sec.~6.4.1, Eq.~(6.46)]{Borthwick2020Spectral}. In the local formula \cite[p.~264, Eq.~(9.33)]{Borthwick2020Spectral} the factor $\sqrt{g}\,g^{ij}$ equals $\delta^{ij}$ for a conformally flat metric in two dimensions, so $K$ is the Euclidean chart stiffness matrix and the density $y^{-2}$ enters only $M$, which is integrated with six-point degree-four quadrature. Exact Rayleigh--Ritz values are upper bounds for the eigenvalues \cite[p.~149]{Borthwick2020Spectral}; chart approximation and quadrature remove this guarantee.
 \subsection*{3.3 The infinite cusp as a boundary operator}
 There are three distinct domains: the truncated core $S_Y$ (a Neumann reference problem), an extended core with finite cusp strips, and the compactification. In the cusped calculation the implementation extends each strip to $Y'=Y\exp(h\operatorname{round}(T_{\rm ext}/h))$ with nominal $T_{\rm ext}=5$ in this example. The transparent boundary condition is applied at $Y'$, not at the cap interface $Y$.
 
 The domain-decomposition principle is described by Levitin and Strohmaier \cite[Sec.~1, advance-access p.~3; Secs.~3--5, pp.~8--12; Sec.~7.1, p.~20]{LevitinStrohmaier2021}. Their exterior Neumann-to-Dirichlet (NtD) operator in Sec.~4, pp.~10--11, and Eq.~(10), p.~15, treats the nonzero Fourier modes explicitly; the constant mode is handled separately. Our implementation uses the exterior Dirichlet-to-Neumann (DtN) formulation and retains the square-integrable zero mode for $0<\lambda<1/4$. This is the same transmission principle, not the identical scattering algorithm.
 
-Use the nonnegative Laplacian $\Delta_+=-y^2(\partial_x^2+\partial_y^2)$ and set $\nu=\sqrt{1/4-\lambda}$. For boundary values expanded in $e^{2\pi imx/k}$ the square-integrable continuation has radial factors
-\[
- q_m(y)=\begin{cases}
- y^{1/2-\nu},&m=0,\\
- \sqrt y\,K_\nu(2\pi |m|y/k),&m\ne0.
- \end{cases}
-\]
-The other zero-mode solution $y^{1/2+\nu}$ is excluded by $L^2(y^{-2}dx\,dy)$ integrability. With the unit normal pointing from the retained core towards increasing $y$, the boundary condition is
+We use the nonnegative Laplacian $\Delta_+$ of \cite[p.~13, Eq.~(3.1)]{Borthwick2012Hyperbolic}, $\lambda=s(1-s)$ with $s=1/2+\nu$, $\nu=\sqrt{1/4-\lambda}$. For boundary values expanded in $e^{2\pi imx/k}$, the Fourier-mode solutions of \cite[p.~19, Eqs.~(4.2)--(4.3)]{Borthwick2012Hyperbolic}, rescaled to cusp width $k$, leave as square-integrable continuations $q_0(y)=y^{1-s}=y^{1/2-\nu}$ and $q_m(y)=\sqrt y\,K_\nu(2\pi|m|y/k)$; $y^{s}$ and the $I$-Bessel modes are not in $L^2(y^{-2}dx\,dy)$ (ibid.). With the unit normal pointing from the retained core towards increasing $y$, the boundary condition is
 \[
  \partial_n v=T(\lambda)v,\qquad
  T(\lambda)e^{2\pi imx/k}=Y'\frac{q_m'(Y')}{q_m(Y')}e^{2\pi imx/k}.
 \]
-The zero-mode multiplier is $1/2-\nu$; it must not simply be discarded. The sign is opposite to the outward normal of the removed exterior. The continuous DtN is exact on the model cusp; its finite Fourier and FEM realization is approximate. Green's identity gives
+The zero-mode multiplier is $1/2-\nu$; it must not simply be discarded. The sign is opposite to the outward normal of the removed exterior. The continuous DtN is exact on the model cusp; its finite Fourier and FEM realization is approximate. Green's identity \cite[p.~265, Thm.~9.21]{Borthwick2020Spectral} gives
 \[
  [K-D(\lambda)]\mathbf v=\lambda M\mathbf v,
  \qquad D_{ij}(\lambda)=\int_{\partial S_{Y'}}\phi_i T(\lambda)\phi_j\,ds.
@@ -287,19 +255,11 @@ For our three cut lengths this gives radii approximately
 \[
 0.00162,\qquad0.00186,\qquad0.00220.
 \]
-We attach a small disk to each boundary circle and obtain a smooth topological genus-$3$ surface equipped initially with an auxiliary metric $g_0$.  We then seek
+We attach a small disk to each boundary circle and obtain a smooth topological genus-$3$ surface with an auxiliary metric $g_0$, and seek $\bar g=e^{2u}g_0$ with curvature $-1$, which exists by the Koebe--Poincar\'e theorem \cite[p.~8, Thm.~2.1]{Borthwick2012Hyperbolic}. With the conformal curvature formula of \cite[p.~8, Sec.~2.2]{Borthwick2012Hyperbolic} (positive Laplacian $\Delta_+=-\operatorname{div}\circ\operatorname{grad}$), $K_{\bar g}=-1$ is the Liouville equation
 \[
- \bar g=e^{2u}g_0
+ \Delta_{+,g_0}u+K_{g_0}+e^{2u}=0.
 \]
-with constant Gaussian curvature $-1$.  With the convention
-\[
- K_{e^{2u}g_0}=e^{-2u}(K_{g_0}-\Delta_{g_0}u),
-\]
-the target condition $K_{\bar g}=-1$ becomes the Liouville equation
-\[
- \Delta_{g_0}u=K_{g_0}+e^{2u}.
-\]
-Here $\Delta_{g_0}=\operatorname{div}_{g_0}\nabla$ in the curvature formula (opposite sign to $\Delta_+$). For the numerical reference metric, hyperbolic on $S_Y$ and flat on the caps, the curvature source includes the interface contribution. In the code the discrete curvature vector is
+For the numerical reference metric, hyperbolic on $S_Y$ and flat on the caps, the curvature source includes the interface contribution. In the code the discrete curvature vector is
 \[
  c_i=-\int_{S_Y}\phi_i\,dA+\sum_c(2\pi/L_c-1)\int_{\Gamma_c}\phi_i\,ds.
 \]
@@ -310,19 +270,7 @@ Writing $m_i$ for the lumped reference mass, the Newton residual and Jacobian ar
 \]
 Each Newton step solves $H\delta=-R$ with backtracking. The resulting metric is a discrete uniformization, not a certified exact constant-curvature metric. The underlying conformal compactification is discussed in \cite[Sec.~1, preprint pp.~4--6]{BrooksMakover2004}.
 
-For $h=0.08$ the Newton residual is
-\[
- 2.6\times10^{-14},
-\]
-and the compactified area is
-\[
-25.15105.
-\]
-Gauss--Bonnet predicts exactly
-\[
- \operatorname{Area}(\Sbar)=4\pi(g-1)=8\pi=25.13274,
-\]
-so the relative area discrepancy is roughly $7.3\times10^{-4}$.  The discrete curvature sum gives $\chi\approx-4.00405$, again close to the exact value $-4$.
+For $h=0.08$ the Newton residual is $2.6\times10^{-14}$ and the compactified area is $25.15105$, against $\operatorname{Area}(\Sbar)=-2\pi\chi(\Sbar)=8\pi=25.13274$ \cite[p.~28]{Borthwick2012Hyperbolic}, a relative discrepancy of about $7.3\times10^{-4}$.  The discrete curvature sum gives $\chi\approx-4.00405$, again close to the exact value $-4$.
 
 The conformal correction is strongest near the cap boundary.  On the height-$1$ horocycles its mean is approximately
 \[
@@ -335,11 +283,7 @@ In this pilot the shortest cusp cycle has the largest magnitude of the three rep
 The unit disk has reference density $4$ at its centre, not a universal constraint on the fitted value. A radial fit on sampled circles is not identification of the exact local metric; nodal extrema are not certified continuum bounds. For an ensemble, fit cusp-length and size effects before testing global graph covariates, and resample independent surfaces within size strata, not individual cusps.
 
 \section{Step 5: recompute the spectrum after compactification}
-The compact surface has a purely discrete spectrum
-\[
-0=\lambda_0<\lambda_1\le\lambda_2\le\cdots.
-\]
-For $h=0.08$ the first values are
+The compact surface has purely discrete spectrum $0=\lambda_0<\lambda_1\le\lambda_2\le\cdots\to\infty$ \cite[p.~14, Thm.~3.1]{Borthwick2012Hyperbolic}. For $h=0.08$ the first values are
 \[
 \begin{split}
 0,&\ 0.468084,\ 1.598803,\ 2.248301,\ 3.096181,\ 3.265914,\\
@@ -382,10 +326,7 @@ The change from $0.232$ to $0.468$ is consistent with the change of geometry and
 There are two principal inverse targets: genus and short-geodesic information. We also distinguish scalar spectral estimators from topological consistency checks and proposed extensions.
 
 \subsection*{6.1 The easy inverse result: hear the genus}
-For a closed hyperbolic surface, Weyl's law \cite[p.~29 (internal p.~27), immediately before Cor.~6.2]{Borthwick2012Hyperbolic} and Gauss--Bonnet give
-\[
- N(\lambda)\sim\frac{\operatorname{Area}(\Sbar)}{4\pi}\lambda=(g-1)\lambda.
-\]
+For a closed hyperbolic surface, Weyl's law \cite[p.~108, Prop.~11.1, Eq.~(190)]{Marklof2012} with $\operatorname{Area}(\Sbar)=4\pi(g-1)$ gives $N(\lambda)\sim(g-1)\lambda$.
 Thus the slope of the counting function $N(\lambda)$ determines $g-1$.  A least-squares fit to the first $24$ positive computed eigenvalues (fitting $j=a\lambda_j+b$ with a free intercept) gives
 \[
  \text{slope}\approx1.9454,
@@ -405,16 +346,11 @@ This closes an illustrative numerical round trip (the asymptotic genus identity 
 
 
 \subsection*{6.1a A second scalar estimator: the heat trace}
-The Weyl slope used above is a leading-order, area-based estimator. On the \emph{smooth closed} hyperbolic surface $\Sbar$ there is a second way of extracting the genus from the scalar Laplace spectrum. For the nonnegative Laplacian, including its zero eigenvalue, define
+The Weyl slope used above is a leading-order, area-based estimator. On the \emph{smooth closed} hyperbolic surface $\Sbar$ the heat trace $H(t)=\sum_{j\ge0}e^{-t\lambda_j}$ is given exactly by the trace formula with $h(\rho)=e^{-t\rho^2}$ \cite[p.~109, Eq.~(193)]{Marklof2012}. The geodesic terms are exponentially small as $t\downarrow0$, and expanding the identity term gives
 \[
- H(t)=\operatorname{Tr}(e^{-t\Delta_{\Sbar}})=\sum_{j=0}^{\infty}e^{-t\lambda_j},\qquad t>0.
+ H(t)=\frac{A}{4\pi t}+\frac{\chi(\Sbar)}6+O(t),
 \]
-The two-dimensional small-time expansion (see \cite[Sec.~4.1, Eq.~(4.27)]{Vassilevich2003}) is
-\[
- H(t)=\frac{A}{4\pi t}+\frac{1}{24\pi}\int_{\Sbar}\!\operatorname{Scal}\,dA+O(t)
- =\frac{A}{4\pi t}+\frac{\chi(\Sbar)}6+O(t).
-\]
-Thus, if $c_0$ denotes the constant coefficient, Gauss--Bonnet gives
+the hyperbolic case of the general two-dimensional coefficient \cite[Sec.~4.1, Eq.~(4.27)]{Vassilevich2003}; cf.\ the heat invariants of \cite[p.~281, Thm.~9.34]{Borthwick2020Spectral}. Thus, if $c_0$ denotes the constant coefficient,
 \[
  \boxed{\quad g=1-3c_0.\quad}
 \]
@@ -448,7 +384,7 @@ The local geometry now contains Euclidean cone points. If $\alpha_v$ is the tota
  +\sum_v\frac{4\pi^2-\alpha_v^2}{24\pi\alpha_v}+o(1),
  \qquad t\downarrow0,
 \]
-with the standard self-adjoint (Friedrichs) Laplacian; see \cite{Cheeger1983}; for the explicit two-dimensional coefficient, see \cite[Theorem~1, Eq.~(13), preprint p.~9]{Kokotov2009}. Gauss--Bonnet determines $\sum_v(2\pi-\alpha_v)=2\pi\chi$, but the displayed constant is \emph{nonlinear} in the angles. Hence it cannot in general be replaced by $\chi/6$, and the unknown genus cannot be inferred from this one scalar coefficient without supplementary geometric information or assumptions. A successful fit of the cone coefficient must not be reported as a genus determination by itself.
+with the Friedrichs Laplacian (at conical points the self-adjoint extension must be specified, \cite[p.~14, Sec.~3.1]{Borthwick2012Hyperbolic}); see \cite{Cheeger1983}; for the explicit two-dimensional coefficient, see \cite[Theorem~1, Eq.~(13), preprint p.~9]{Kokotov2009}. Gauss--Bonnet determines $\sum_v(2\pi-\alpha_v)=2\pi\chi$, but the displayed constant is \emph{nonlinear} in the angles. Hence it cannot in general be replaced by $\chi/6$, and the unknown genus cannot be inferred from this one scalar coefficient without supplementary geometric information or assumptions. A successful fit of the cone coefficient must not be reported as a genus determination by itself.
 
 A controlled extension would triangulate the eight prescribed planar polygonal faces while preserving their edge identifications, refine the intrinsic surface mesh, compute converged scalar eigenvalues, and compare the fitted heat constant to the independent cone-angle prediction. The exact cellular Hodge nullity provides a separate $b_1=6$ check. Finally, one can ask whether a classifier trained on finite scalar spectra of \emph{multiple} smooth and polyhedral surfaces can infer genus without being supplied the face incidence structure, area, curvature normalization or cone angles. No polyhedral spectral values or classification accuracies are claimed in this note; the proposed comparison tests a genuinely different inverse setting.
 
@@ -458,7 +394,7 @@ For a meaningful validation, one must distinguish numerical consistency from pre
 A proposed benchmark should use independent randomly generated surfaces at several genera $g\ge2$ (and nonhyperbolic metrics for $g=0,1$), hold out entire surfaces rather than only mesh refinements, and report (a) raw continuous genus estimates, (b) integer classification and error rates, (c) sensitivity to the number $N$ of eigenvalues, (d) discretization and spectral-tail diagnostics, and (e) comparisons with area-only and simple spectral baselines. When the hyperbolic $K=-1$ assumption is imposed, report this explicitly: the leading Weyl slope then identifies the genus via Gauss--Bonnet, whereas any proposed metric-independent estimator faces a substantially harder inverse problem.
 
 \subsection*{6.2 From ribbon cycles to primitive geodesics: an exact forward check}
-For closed hyperbolic surfaces, Huber's theorem identifies the full Laplace spectrum with the unmarked length spectrum, including multiplicities \cite[p.~29 (internal p.~27), Cor.~6.2]{Borthwick2012Hyperbolic}. For the original \emph{cusped} Brooks--Makover surface $S$, the ribbon coding has a particularly simple form \cite[Sec.~2, preprint p.~10]{BrooksMakover2004}; see also Petri and Th\"ale \cite[preprint pp.~2--3, Sec.~2.3, p.~8]{PetriThale2017} for word equivalences and short-length statistics. These statements concern different metrics: the word formula is exact on $S$, not automatically on $\overline S$.
+For closed hyperbolic surfaces, Huber's theorem identifies the full Laplace spectrum with the unmarked length spectrum, including multiplicities \cite[p.~29, Cor.~6.2]{Borthwick2012Hyperbolic}. For the original \emph{cusped} Brooks--Makover surface $S$, the ribbon coding has a particularly simple form \cite[Sec.~2, preprint p.~10]{BrooksMakover2004}; see also Petri and Th\"ale \cite[preprint pp.~2--3, Sec.~2.3, p.~8]{PetriThale2017} for word equivalences and short-length statistics. These statements concern different metrics: the word formula is exact on $S$, not automatically on $\overline S$.
 
 At each triangle, an incoming dart $a$ is followed by exit dart $\sigma(a)$ (turn $L$) or $\sigma^{-1}(a)$ (turn $R$). For an exit dart $d$, first cross to $a=\tau(d)$. The matrices are
 \[
@@ -466,7 +402,7 @@ At each triangle, an incoming dart $a$ is followed by exit dart $\sigma(a)$ (tur
  R=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad
  \ell_S(w)=2\operatorname{arcosh}(\operatorname{tr}(M_w)/2),
 \]
-where $M_w$ is the product of the letters in a mixed word $w$. Constant words are parabolic (trace $2$) and circle cusps, not positive-length closed geodesics. Count primitive closed non-backtracking dart walks modulo cyclic shifts and reversal (the latter reverses the word and exchanges $L$ and $R$). Primitivity refers to the actual dart walk, not just its letter pattern. Distinct walks with equal word traces must retain their multiplicities.
+where $M_w$ is the product of the letters in a mixed word $w$; the length is the translation length \cite[p.~10, Eq.~(2.1)]{Borthwick2012Hyperbolic}, and primitive hyperbolic conjugacy classes correspond to primitive closed geodesics (ibid.). Constant words have trace $2$, are parabolic \cite[p.~5, Sec.~1.2]{Borthwick2012Hyperbolic}, and correspond to cusps rather than closed geodesics \cite[p.~10, Sec.~2.5]{Borthwick2012Hyperbolic}. Count primitive closed non-backtracking dart walks modulo cyclic shifts and reversal (the latter reverses the word and exchanges $L$ and $R$). Primitivity refers to the actual dart walk, not just its letter pattern. Distinct walks with equal word traces must retain their multiplicities.
 
 For the two double edges of Step~1 the entire calculation is short enough to do by hand:
 \begin{center}
@@ -520,23 +456,18 @@ The right table counts nine primitive unoriented hyperbolic geodesics below the 
 We now invert the forward calculation of Sec.~6.2 on the original cusped metric. Write $\ell(m)=2\operatorname{arcosh}(m/2)$ for the integer matrix trace $m\geq3$, so that $\ell(3)=\ell_2$ in our earlier notation. The next possible length is $\ell(4)=2.6339157938\ldots$. Different words can have the same trace (e.g. $L^2R^2$ and $L^4R$); our target is the multiplicity at trace $3$, not the labeled graph.
 
 \paragraph{The trace formula.}
-Marklof gives the Selberg trace formula on p.~107, Theorem~10.4, Eq.~(182) \cite{Marklof2012}. With $r_j^2=\lambda_j-1/4$ and the even Fourier pair
-\[
- g_h(u)=\frac{1}{2\pi}\int_{\mathbb R}h_f(r)e^{-iru}\,dr,
- \qquad h_f(r)=\int_{\mathbb R}g_h(u)e^{iru}\,du,
-\]
-its hyperbolic contribution, counting primitive \emph{unoriented} geodesics, is
+We use the Selberg trace formula of \cite[p.~107, Thm.~10.4, Eq.~(182)]{Marklof2012}, with $r_j=\sqrt{\lambda_j-1/4}$ on the branch of \cite[p.~106, Eq.~(173)]{Marklof2012} and $g_h$ the Fourier transform of $h_f$ in the normalization of \cite[p.~95, Eq.~(69)]{Marklof2012}. Its hyperbolic contribution, counting primitive \emph{unoriented} geodesics, is
 \begin{equation}
  \mathcal H_X(h_f)=\sum_{\gamma\ {\rm prim.}}\sum_{q\geq1}
  \frac{\ell_\gamma g_h(q\ell_\gamma)}{\sinh(q\ell_\gamma/2)}.
  \label{eq:hyperbolic-trace}
 \end{equation}
-The factor of two relative to Eq.~(182) combines the two oriented primitive conjugacy classes. For finite-area surfaces, Le Masson and Sahlsten give the corresponding formula on p.~879, Lemma~6.3 \cite{LeMassonSahlsten2024}: in addition to the area and hyperbolic terms it contains cusp terms, the scattering determinant $\varphi_X(s)$, and a threshold contribution involving $\Phi_X(1/2)$. In particular the discrete $L^2$ eigenvalues alone cannot simply be substituted into the compact formula. Their proof of Proposition~5.2 (pp.~876--877) explains the geometric truncation and the cancellation of divergent parabolic terms.
+The factor of two relative to Eq.~(182) combines the two oriented primitive conjugacy classes. For finite-area surfaces the corresponding formula \cite[p.~879, Lemma~6.3]{LeMassonSahlsten2024} adds cusp terms, the scattering determinant $\varphi_X(s)$ and a threshold term involving $\Phi_X(1/2)$, so the discrete $L^2$ eigenvalues alone cannot be substituted into the compact formula; the proof of \cite[pp.~876--877, Prop.~5.2]{LeMassonSahlsten2024} explains the cusp truncation and the cancellation of divergent parabolic terms.
 
 \paragraph{Replace scattering by a matched reference.}
-Let $S$ and $R$ be complete torsion-free finite-area hyperbolic surfaces with equal area and matched cusp collars, truncated at corresponding horocycles with Dirichlet conditions. Denote the truncated eigenvalues by $\lambda_j^{X,D}$. For an even time test $g_h$ supported in $[-T,T]$, the multiplier $h_f(\sqrt{\Delta-1/4})$ is a superposition of shifted wave propagators. Borthwick, p.~285, Theorem~9.38, Eq.~(9.77) \cite{Borthwick2020Spectral}, gives the propagation bound $\operatorname{supp}u(t)\subset\{x:d(x,\operatorname{supp}(u_0,v_0))\leq|t|\}$ for the Dirichlet wave equation. The constant shift $-1/4$ does not change its characteristic speed. A related boundary-locality argument for Euclidean obstacle scattering appears in Fang and Strohmaier, pp.~65--66, Proposition~3.1 \cite{FangStrohmaier2022}; it is an analogy, not a theorem about our surfaces.
+Let $S$ and $R$ be complete torsion-free finite-area hyperbolic surfaces with equal area and matched cusp collars, truncated at corresponding horocycles with Dirichlet conditions. Denote the truncated eigenvalues by $\lambda_j^{X,D}$. For an even time test $g_h$ supported in $[-T,T]$, the multiplier $h_f(\sqrt{\Delta-1/4})$ is a superposition of shifted wave propagators. On $\mathbb H$ its kernel is the point-pair invariant of \cite[p.~95, Eq.~(70)]{Marklof2012}, which vanishes for $d(z,w)>T$. On the truncated surfaces, finite propagation speed for the Dirichlet wave equation \cite[p.~285, Thm.~9.38, Eq.~(9.77)]{Borthwick2020Spectral} applies; the constant shift $-1/4$ does not change the characteristic speed. Fang and Strohmaier prove the analogous boundary locality for Euclidean obstacle scattering \cite[pp.~65--66, Props.~3.1--3.2]{FangStrohmaier2022}; this is an analogy, not a theorem about our surfaces.
 
-Assume the matched cusp collars extend inward from the cut by more than $2T$. At distance greater than $T$ from the boundary the diagonal kernel agrees with that of the complete surface. In the remaining boundary strip, the two local geometries and boundary conditions agree, so the boundary corrections cancel. The omitted complete cusp tails also agree. Thus the difference of Dirichlet traces equals the difference of the regularized complete geometric traces: the equal-area identity terms and matched parabolic orbital terms cancel, leaving
+Assume the matched cusp collars extend inward from the cut by more than $2T$. At distance greater than $T$ from the boundary the diagonal kernel agrees with that of the complete surface, by the same argument that builds complete wave solutions from Dirichlet ones \cite[pp.~289--290, Thm.~9.41 and proof]{Borthwick2020Spectral}. In the remaining boundary strip, the two local geometries and boundary conditions agree, so the boundary corrections cancel. The omitted complete cusp tails also agree. Thus the difference of Dirichlet traces equals the difference of the regularized complete geometric traces: the equal-area identity terms \cite[p.~99, Eq.~(114)]{Marklof2012} and matched parabolic orbital terms cancel, leaving
 \begin{equation}
  D_{h_f}:=\sum_j h_f\bigl(\sqrt{\lambda_j^{S,D}-1/4}\bigr)
  -\sum_j h_f\bigl(\sqrt{\lambda_j^{R,D}-1/4}\bigr)
@@ -552,13 +483,13 @@ For positive $a,b$ and integer $p\geq4$, convolve the indicator of $[-a,a]$ with
  \qquad \operatorname{sinc}(x)=\sin(x)/x.
  \label{eq:cycle-filter}
 \end{equation}
-Choose $\ell(3)<T=a+b<\ell(4)$. Equation~\eqref{eq:hyperbolic-trace} then retains only primitive trace-$3$ geodesics, since $2\ell(3)>T$ as well. For loop-free ribbon graphs these are precisely the mixed-turn two-edge cycles of Sec.~6.2. Therefore
+Being entire, even, and $O(|\operatorname{Re}r|^{-p-1})$ in every horizontal strip, $h_f$ satisfies (H1)--(H3) of \cite[p.~94]{Marklof2012}, which suffice by \cite[p.~109, Cor.~11.2]{Marklof2012}; since $g_h$ has compact support, the geodesic sum converges absolutely and is in fact finite \cite[p.~107, Remark~10.5]{Marklof2012}. Choose $\ell(3)<T=a+b<\ell(4)$. Equation~\eqref{eq:hyperbolic-trace} then retains only primitive trace-$3$ geodesics, since $2\ell(3)>T$ as well. (In obstacle scattering, the first singularity of the relative wave trace likewise sits at the shortest bouncing-ball orbit, \cite[p.~70, Thm.~3.7, Eq.~(8)]{FangStrohmaier2022}.) For loop-free ribbon graphs these are precisely the mixed-turn two-edge cycles of Sec.~6.2. Therefore
 \begin{equation}
  D_{h_f}=\bigl(C_2^{\rm hyp}(S)-C_2^{\rm hyp}(R)\bigr)w,
  \qquad w=\frac{\ell(3)g_h(\ell(3))}{\sinh(\ell(3)/2)}.
  \label{eq:cycle-decoder}
 \end{equation}
-With $(a,b,p)=(1.8,0.75,4)$ we obtain $T=2.55$ and $w=0.4972325992250564$ directly from Eq.~\eqref{eq:cycle-filter}, without fitting any cycle count. For $\lambda_j^{X,D}<1/4$ use the imaginary $r_j$ in the even entire function $h_f$. This is a separate Dirichlet problem, not the DtN problem of Step~3.
+With $(a,b,p)=(1.8,0.75,4)$ we obtain $T=2.55$ and $w=0.4972325992250564$ directly from Eq.~\eqref{eq:cycle-filter}, without fitting any cycle count. Eigenvalues $\lambda_j^{X,D}<1/4$ enter through imaginary $r_j$ \cite[p.~106, Eq.~(173)]{Marklof2012}. The truncated Dirichlet problems have discrete spectrum \cite[p.~269, Thm.~9.25]{Borthwick2020Spectral}; they are separate from the DtN problem of Step~3.
 
 \paragraph{Numerical inversion.}
 The independently enumerated reference (seed $5946$) has $C_2^{\rm hyp}=0$. It shares with our target (seed $12$) and controls (seeds $457$ and $10504$) the area $14\pi$, genus $3$, and cusp widths $(4,14,24)$. The truncation uses $L_0=1$, $T_{\rm ext}=5.5$; the actual matched cuts and collar depths in the saved metadata satisfy the $2T$ condition. From paired P1 Dirichlet spectra compute $\widehat C_2^{\rm hyp}=D_{h_f,\rm trunc}/w$. The decoder sees the paired spectra, matching metadata and reference count, not the target graph. The raw column uses a common cutoff at the smaller spectral endpoint; the fixed column uses $\lambda\leq1/4+12^2$ for every pair.
