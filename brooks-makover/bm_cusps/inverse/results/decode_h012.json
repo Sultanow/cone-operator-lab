@@ -1,0 +1,59 @@
+{
+  "method": "relative Dirichlet Selberg filter",
+  "filter": {
+    "a": 1.8,
+    "b": 0.75,
+    "p": 4,
+    "T": 2.55,
+    "weight": 0.4972325992250564
+  },
+  "reference_count": 0,
+  "estimates": [
+    {
+      "rmax": 4.370772910848031,
+      "n_target": 83,
+      "n_reference": 82,
+      "trace_difference": 1.4569438070295462,
+      "count_raw": 2.930105164665817
+    },
+    {
+      "rmax": 6.243961301211474,
+      "n_target": 152,
+      "n_reference": 153,
+      "trace_difference": 1.3079867193666637,
+      "count_raw": 2.6305329163960254
+    },
+    {
+      "rmax": 8.117149691574916,
+      "n_target": 240,
+      "n_reference": 240,
+      "trace_difference": 1.115602280016283,
+      "count_raw": 2.2436225656864894
+    },
+    {
+      "rmax": 9.99033808193836,
+      "n_target": 342,
+      "n_reference": 342,
+      "trace_difference": 1.144322898897201,
+      "count_raw": 2.301383498750169
+    },
+    {
+      "rmax": 11.239130342180653,
+      "n_target": 419,
+      "n_reference": 418,
+      "trace_difference": 1.1594751640141538,
+      "count_raw": 2.3318566920616455
+    },
+    {
+      "rmax": 12.487922602422948,
+      "n_target": 500,
+      "n_reference": 499,
+      "trace_difference": 1.1546630497771986,
+      "count_raw": 2.322178898923273
+    }
+  ],
+  "count_raw": 2.322178898923273,
+  "nearest_integer": 2,
+  "certified": false,
+  "warning": "Rounding is NOT a certification. Require cutoff, mesh, depth and filter convergence."
+}
