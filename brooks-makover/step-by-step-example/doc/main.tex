@@ -131,41 +131,27 @@ Using $\chi(S)=2-2g-3$ gives independently
 An ideal triangle has area $\pi$ by the angle-deficit formula \cite[p.~5, Sec.~1.1]{Borthwick2012Hyperbolic}, so $\operatorname{Area}(S)=14\pi=43.9823\ldots$, in agreement with $\operatorname{Area}=-2\pi\chi$ \cite[p.~28, after Thm.~6.1]{Borthwick2012Hyperbolic} for $\chi(S)=-7$.
 
 \subsection*{2.1 A three-dimensional visualization of the same ribbon surface}
-The ribbon graph determines an abstract surface, but it does not come with a preferred embedding into ordinary Euclidean three-space.  Nevertheless, it is useful to construct a three-dimensional model in which the handles and the three cusp ends can be inspected interactively.  The visualization used here is built directly from the same permutation data $(\sigma,\tau)$ as the calculation above; it is therefore not an unrelated genus-$3$ illustration.  What is exact is the combinatorics and topology of the surface.  The particular shape seen in $\mathbb R^3$ is a visualization map and must not be confused with an isometric embedding of the hyperbolic metric. In particular, spectral layout, repulsion, subdivision and smoothing do not guarantee an injective map: triangle intersections may remain. The abstract mesh, rather than its Euclidean image, carries the topology.
+The ribbon graph determines an abstract surface, but no preferred embedding into Euclidean three-space. Figure~\ref{fig:genus3-3d} is nevertheless built directly from the permutation data $(\sigma,\tau)$ of Step~1; it is not an unrelated genus-$3$ illustration. Exact are the combinatorics and the topology; the shape in $\mathbb R^3$ is a visualization map, not an isometric embedding of the hyperbolic metric.
 
-The construction is deliberately elementary.  Each of the $14$ ideal triangles is first replaced by a truncated triangle, i.e. a Euclidean hexagon.  The three long sides represent the sides of the original ideal triangle and are glued in pairs according to the same involution $\tau$ listed in Step~1.  The three short sides created by truncating the ideal vertices are left unglued.  After all $21$ side identifications these short sides join into exactly three boundary components.  Thus the mesh has the same three cusp cycles as the ribbon calculation, of combinatorial lengths
+Each of the $14$ ideal triangles is subdivided into a $10\times10$ grid, and the sides are glued according to $\tau$. This gives a triangulation of $\Sbar$ in which the three cusps are vertices of degree $24$, $14$ and $4$. Before any rendering the program verifies
 \[
- 24,\qquad14,\qquad4.
+ F=14,\qquad E=21,\qquad V_{\rm cusp}=3,\qquad
+ \chi(\Sbar)=V_{\rm cusp}-E+F=-4,\qquad \chi(S)=F-E=-7,
 \]
-Before any rendering is performed the program verifies
+hence $g=3$. A small grid neighbourhood of each cusp is removed, and the surface is cut along three disjoint non-separating curves. The result is a sphere with nine holes: three cusp mouths and three pairs of handle feet. This planar surface is placed on the unit sphere by a Tutte embedding, i.e.\ by solving the Laplace equation of the combinatorial Laplacian $L=D-A$ \cite[p.~226, Eq.~(8.1)]{Borthwick2020Spectral}. A flip-free minimization of a symmetric Dirichlet energy follows. In its reference metric a triangle corner at a cusp of combinatorial length $k$ has angle $2\pi/k$, so that every cusp neighbourhood becomes a round disk. The three cuts are then closed by handle tubes that glue the two copies of each cut vertex by vertex, and each cusp mouth receives a horn. Its mouth stands for the canonical horocycle $y=1$ of length $k$ \cite[Sec.~2, preprint pp.~8--9]{BrooksMakover2004}. Rings at the true heights $y=2,4,8,16$ mark horocycles of length $k/y$, and a red ring marks the truncation horocycle $y=Y=k/L$ ($L\approx1$) of Sec.~3.1; beyond it the removed tail is drawn lighter. For legibility the drawn radius decays like $y^{-1/2}$ instead of $y^{-1}$. The assembled mesh has $\chi=-7$ and exactly three open ends, i.e.\ genus $(2-\chi-3)/2=3$; the program checks this before rendering:
 \[
- F=14,\qquad E=21,\qquad V_{\rm cusp}=3,
+\boxed{(\sigma,\tau)}\to
+\boxed{\Sbar,\ \chi=-4}\to
+\boxed{\text{3 cuts: sphere with 9 holes}}\to
+\boxed{\text{sphere}+3\text{ handles}+3\text{ horns}}.
 \]
-\[
- \chi(\overline S)=V_{\rm cusp}-E+F=-4,\qquad
- \chi(S)=F-E=-7,
-\]
-and hence $g=3$ by either the compact or punctured Euler formula.  This is a useful safeguard: the three-dimensional picture is generated only after the combinatorial surface has passed the same topology checks as the pencil-and-paper calculation.
-
-To obtain a readable embedding, the vertices of this exact triangulated complex are first placed in $\mathbb R^3$ using the first three nonconstant eigenvectors of the combinatorial graph Laplacian $L=D-A$ of the mesh \cite[p.~226, Eq.~(8.1)]{Borthwick2020Spectral}.  This \emph{spectral embedding} is used only as a geometric layout device; these eigenvectors are not the Laplace--Beltrami eigenfunctions computed in Steps~3 and~5.  A mild Laplacian relaxation then removes unnecessary distortion while the three boundary components are kept identifiable.
-
-For visual clarity each boundary component is extended by a sequence of open rings whose radius increases smoothly with the distance from the compact core.  These extensions produce the three visible trumpet-shaped ends.  Topologically they are just collars attached to the existing boundary circles, so they do not change the genus or the number of ends.  Finally the triangular mesh is subdivided and smoothed, and the surface is rendered with a light material and fine mesh edges.  The complete visualization chain is therefore
-\[
-\begin{gathered}
-\boxed{(\sigma,\tau)}\longrightarrow
-\boxed{14\text{ truncated triangles}}\longrightarrow
-\boxed{21\text{ side identifications}}\\
-\Downarrow\\
-\boxed{g=3,\;3\text{ boundary components}}\longrightarrow
-\boxed{\text{3D visualization}}.
-\end{gathered}
-\]
-The final model may be rotated, zoomed, and inspected interactively.  It can also be exported as OBJ or STL.  Such an export is useful for communication, but an open, potentially self-intersecting mesh is not automatically suitable for 3D printing. The flaring collars are illustrative; actual hyperbolic cusp circumferences shrink towards infinity.
+The black curves are the $21$ ideal edges. Each runs from cusp to cusp, eight times across a handle, and continues inside the horns as a meridian. A cusp of combinatorial length $k$ therefore shows exactly $k$ meridians. Handles and horns are routed without mutual intersections. The horn profiles are illustrative, and the exported OBJ/STL mesh may contain small local folds in the spherical part near the largest mouth, which do not affect its topology.
 
 \begin{figure}[h]
 \centering
-\IfFileExists{figures/genus3_ribbon_surface_smooth.png}{\includegraphics[width=.78\textwidth]{figures/genus3_ribbon_surface_smooth.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/genus3_ribbon_surface_smooth.png}}}}}
-\caption{Three-dimensional visualization generated directly from the ribbon data of the worked example.  The abstract mesh has the topology and three cusp boundary components of the $n=7$, seed $12$ surface. The Euclidean map and trumpet shape are illustrative and may self-intersect; they do not represent the intrinsic hyperbolic metric.}
+\IfFileExists{figures/genus3_cusp_funnels.png}{\includegraphics[width=\textwidth]{figures/genus3_cusp_funnels.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/genus3_cusp_funnels.png}}}}}
+\caption{Three-dimensional visualization generated directly from the ribbon data of the worked example ($n=7$, seed $12$); (a) and (b) show opposite sides. The compact core is a sphere with three handles; the cusps are horns of combinatorial length $k=24$ (blue), $14$ (orange) and $4$ (green). Black curves: the $21$ ideal edges, continuing inside each horn as $k$ meridians. Rings on the horns: horocycles $y=2,4,8,16$ (length $k/y$); red: the truncation horocycle $y=Y$ of Sec.~3.1 ($L\approx1$), beyond which the tail is drawn lighter. Radii are drawn $\propto y^{-1/2}$ for legibility; the transparent boundary of Sec.~3.3 lies further out at $Y'$ and is not shown. Only combinatorics and topology are exact; the Euclidean shape does not represent the hyperbolic metric.}
+\label{fig:genus3-3d}
 \end{figure}
 
 \section{Step 3: the cusped spectral problem}
