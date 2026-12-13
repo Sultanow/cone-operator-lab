@@ -13,7 +13,7 @@
 \maketitle
 
 \begin{abstract}
-We work through one small Brooks--Makover example from the ribbon graph to a cusped hyperbolic surface, from there to a compact genus-3 surface, and finally back from spectral data to geometric and combinatorial information.  The purpose is pedagogical: every topological step can be checked by hand, while the numerical steps reduce to standard finite-element matrices and a small number of diagnostic identities.  For the example $n=7$, seed $12$, the ribbon graph has $14$ trivalent vertices and $21$ edges.  Its ribbon permutation has three face cycles of lengths $24$, $14$, and $4$, hence the associated cusped surface has three cusps and Euler characteristic $-7$; its compactification has Euler characteristic $-4$ and genus $3$.  In a refinement study the first positive discrete $L^2$ eigenvalue of the cusped surface stabilizes near $0.232$, whereas the first positive eigenvalue of the compactification stabilizes near $0.468$.  These values are not expected to agree: compactification changes the spectral problem.  A pilot Weyl-law fit to the compact spectrum returns a genus close to $3$, while direct enumeration of ribbon words identifies two shortest primitive geodesics on the cusped surface. A relative Selberg filter applied to paired truncated Dirichlet spectra estimates their multiplicity as $2.187$ at the finest pilot resolution; independent control graphs with zero and one mixed-turn two-edge cycles give the correct rounded counts as well. We additionally identify finite-spectrum heat-trace genus estimation, one-form Hodge validation, and an intrinsically polyhedral genus-3 test as future checks, without reporting new numerical results for them.
+We work through one small Brooks--Makover example from the ribbon graph to a cusped hyperbolic surface, from there to a compact genus-3 surface, and finally back from spectral data to geometric and combinatorial information.  The purpose is pedagogical: every topological step can be checked by hand, while the numerical steps reduce to standard finite-element matrices and a small number of diagnostic identities.  For the example $n=7$, seed $12$, the ribbon graph has $14$ trivalent vertices and $21$ edges.  Its ribbon permutation has three face cycles of lengths $24$, $14$, and $4$, hence the associated cusped surface has three cusps and Euler characteristic $-7$; its compactification has Euler characteristic $-4$ and genus $3$.  In a refinement study the first positive discrete $L^2$ eigenvalue of the cusped surface stabilizes near $0.232$, whereas the first positive eigenvalue of the compactification stabilizes near $0.468$.  These values are not expected to agree: compactification changes the spectral problem.  A pilot Weyl-law fit to the compact spectrum returns a genus close to $3$, while direct enumeration of ribbon words identifies two shortest primitive geodesics on the cusped surface. A relative Selberg filter applied to paired truncated Dirichlet spectra estimates their multiplicity as $2.034185$ using 3,000 eigenvalues per surface. An unconstrained quadratic mesh extrapolation at a common spectral cutoff gives $1.997441$; all eight production-mesh comparisons, including zero- and one-cycle controls, give the correct rounded counts. We additionally identify finite-spectrum heat-trace genus estimation, one-form Hodge validation, and an intrinsically polyhedral genus-3 test as future checks, without reporting new numerical results for them.
 \end{abstract}
 
 \section{What we want to compute}
@@ -493,26 +493,48 @@ With $(a,b,p)=(1.8,0.75,4)$ we obtain $T=2.55$ and $w=0.4972325992250564$ direct
 
 \paragraph{Numerical inversion.}
 The independently enumerated reference (seed $5946$) has $C_2^{\rm hyp}=0$. It shares with our target (seed $12$) and controls (seeds $457$ and $10504$) the area $14\pi$, genus $3$, and cusp widths $(4,14,24)$. The truncation uses $L_0=1$, $T_{\rm ext}=5.5$; the actual matched cuts and collar depths in the saved metadata satisfy the $2T$ condition. From paired P1 Dirichlet spectra compute $\widehat C_2^{\rm hyp}=D_{h_f,\rm trunc}/w$. The decoder sees the paired spectra, matching metadata and reference count, not the target graph. The raw column uses a common cutoff at the smaller spectral endpoint; the fixed column uses $\lambda\leq1/4+12^2$ for every pair.
+The initial fallback-mesh estimates for seed $12$ at $r_{\max}=12$ were $2.328267$, $2.234021$, and $2.186988$ at $h=0.12,0.10,0.08$, respectively. We then ran the production \texttt{triangle} mesher on a Slurm cluster: twelve spectra, totaling 22,000 eigenvalues, with eight matched comparisons. The results are:
 \begin{center}
-\begin{tabular}{rrrrrr}
+\small
+\begin{tabular}{rrrrrrr}
 \toprule
-Seed & Mesh $h$ & Requested modes & Raw estimate & $r_{\max}=12$ & True count\\
+Seed & $h$ & $T_{\rm ext}$ & Modes & Raw estimate & $r_{\max}=12$ & True count\\
 \midrule
-12 & 0.12 & 500 & 2.322179 & 2.328267 & 2\\
-12 & 0.10 & 700 & 2.231987 & 2.234021 & 2\\
-12 & 0.08 & 700 & 2.188340 & 2.186988 & 2\\
-457 & 0.12 & 500 & 1.160723 & 1.165420 & 1\\
-10504 & 0.12 & 500 & 0.003302 & 0.002744 & 0\\
+12 & 0.08 & 5.5 & 1000 & 2.146386 & 2.145633 & 2\\
+12 & 0.06 & 5.5 & 2000 & 2.078305 & 2.077310 & 2\\
+12 & 0.06 & 7.0 & 2000 & 2.078312 & 2.077296 & 2\\
+12 & 0.04 & 5.5 & 3000 & 2.034185 & 2.035844 & 2\\
+457 & 0.08 & 5.5 & 1000 & 1.073092 & 1.070066 & 1\\
+457 & 0.06 & 5.5 & 2000 & 1.039196 & 1.041212 & 1\\
+10504 & 0.08 & 5.5 & 1000 & 0.000099 & -0.003730 & 0\\
+10504 & 0.06 & 5.5 & 2000 & -0.000898 & -0.000135 & 0\\
 \bottomrule
 \end{tabular}
 \end{center}
+All eight estimates round correctly. The reference is shared, so these comparisons are not eight independent surface samples. At standard depth the maximum recorded relative algebraic eigenpair residual is $8.24\times10^{-9}$; at depth $7$ it is $1.66\times10^{-7}$. These residuals do not bound the continuum discretization error.
 \begin{figure}[ht]
  \centering
- \includegraphics[width=.84\linewidth]{figures/relative_decoder_convergence.png}
- \caption{Relative spectral estimates for seed $12$ against reference seed $5946$. Left: spectral-cutoff sensitivity. Right: mesh refinement at fixed $r_{\max}=12$. The horizontal line is the independently enumerated count.}
+ \includegraphics[width=.94\linewidth]{figures/relative_decoder_convergence.png}
+ \caption{Seed $12$ versus reference $5946$ at fixed $r_{\max}=12$. Left: fallback and production mesh refinement. Right: unconstrained linear fit in $h^2$ to the three production points. The dotted line marks the independently enumerated count.}
  \label{fig:relative-decoder}
 \end{figure}
-The default filter recovers the rounded counts $2$, $1$, and $0$; for our example, the fixed-cutoff estimate improves from $2.328267$ to $2.186988$. These are exploratory FEM results from the SciPy/Shapely fallback mesher, not certified continuum counts. One alternative admissible filter rounds to three on the coarsest mesh. Spectral-tail, mesh, collar-depth, filter-sensitivity and independent-surface checks remain necessary. Parabolic two-edge cycles are invisible to this filter. On $\Sbar$ the arithmetic length grid need not survive compactification, so the same exact decoder is not asserted for the compact spectrum.
+At standard depth, the finest raw estimate is $2.034185$ (relative error $1.71\%$). Fitting the three fixed-cutoff estimates to $C^*+ch^2$ gives
+\[
+ \widehat C_2(h)=1.997441+22.971021h^2.
+\]
+The two finest meshes give a second-order Richardson estimate $2.002671$; neither extrapolation imposes the true count. The observed behavior is consistent with second-order mesh convergence, not a proof of it. At $h=0.06$, increasing $T_{\rm ext}$ from $5.5$ to $7$ changes the raw estimate by $7.71\times10^{-6}$ (the raw common spectral endpoints differ); at fixed $r_{\max}=12$ the change is $1.36\times10^{-5}$. On the finest pair, alternative filter parameters $(a,b,p)=(1.85,0.65,4),(1.90,0.65,6),(1.65,0.90,4),(1.80,0.75,8)$ give estimates $2.046610$, $2.068291$, $2.025865$, and $2.084755$, respectively, at the common spectral endpoint. All round to two. The fallback pilot was less stable: one alternative filter rounded to three on the coarsest mesh. These finite-spectrum estimates and extrapolations are not certified error bounds. Parabolic two-edge cycles are invisible to this filter; the exact arithmetic grid is not asserted for $\Sbar$.
+
+\paragraph{Beyond two cycles: a first multi-length inversion.}
+For a common support bound $T$ below $\ell(8)$, let $c_m(X)$ denote the primitive unoriented multiplicity at trace $m$. Applying Eq.~\eqref{eq:relative-trace} to a bank of filters indexed by $i$ gives
+\[
+ D_i=\sum_{m=3}^{7} B_{im}\bigl(c_m(S)-c_m(R)\bigr),\qquad
+ B_{im}=\sum_{q\ell(m)\leq T_i}\frac{\ell(m)g_i(q\ell(m))}{\sinh(q\ell(m)/2)}.
+\]
+In particular $2\ell(3)=\ell(7)$, so the trace-$7$ column cannot be interpreted without the repeated trace-$3$ contribution. The reference enumeration at $W=8$ gives $(0,0,0,5,1)$. For the deep pair ($h=0.06$, $T_{\rm ext}=7$, 2,000 requested modes), the minimum collar depth is $8.4>2T$ with $T=4.1<\ell(8)$. We use 60 equally spaced $T_i\in[2.2,4.1]$, $b=0.25$, $p=4$, $a_i=T_i-b$, and solve the unconstrained least-squares system at $r_{\max}=25$. The result is
+\[
+ \widehat{\mathbf c}(S)=(1.97136,\;0.07213,\;2.82065,\;1.15795,\;5.93691),
+\]
+against the independently enumerated vector $(2,0,3,1,3)$. The first four entries round correctly, whereas trace $7$ fails; the matrix condition number is $28.29$ and the residual norm is $3.33$. At $r_{\max}=20$, the estimate is $(1.975,0.067,2.821,1.127,6.321)$; changing the filter width also changes the last component substantially. Thus this is a preliminary partial inversion, not recovery of the complete short length spectrum. Finer matched meshes at the deeper cut and fixed-cutoff extrapolation are the next tests. No target count is imposed in the fit.
 
 \section{Reproduction and numerical safeguards}
 The existing pilot is designed to be reproduced in six checks:
@@ -546,7 +568,14 @@ python inverse/relative_decoder.py \
     inverse/results/target_h008.json \
     inverse/results/reference_h008.json --reference-count 0
 \end{verbatim}
-The supplied Slurm array in \texttt{inverse/slurm/relative.sbatch} prepares finer meshes and a collar-depth check; no cluster results are reported here.
+The production runs used \texttt{inverse/slurm/relative.sbatch} and \texttt{inverse/slurm/pilot.tsv}; the twelve native JSON files are retained in \texttt{inverse/cluster\_results}. From \texttt{bm\_cusps}, reproduce the production comparisons and the multi-length pilot with:
+\begin{verbatim}
+python inverse/evaluate_campaign.py --rmax 12
+python inverse/decode_lengths.py \\
+    inverse/cluster_results/n7_s12_h0.06_d7.0_N2000.json \\
+    inverse/cluster_results/n7_s5946_h0.06_d7.0_N2000.json \\
+    --reference-counts 0 0 0 5 1 --rmax 25
+\end{verbatim}
 
 The older manuscript recorded independent reference checks for a hyperbolic disk (radial numerical reference), right-angled hexagon closure, pair-of-pants and genus-three area and zero modes, and the closed Bolza surface ($\lambda_1\approx3.83568$ versus reference $3.838887$). These are useful separate validation targets, not certified error bounds for this example. They are historical diagnostics, not rerun here. The older archive contained 15 files for 14 distinct surfaces, with only one surface at each of $n=64,128$; it is not an independent representative ensemble. Its figures, tables and older visualization are not imported as evidence for the present example. Future studies should separate unbiased sampling from targeted screening, retain only eligible native runs for scientific inference, and use the finest controlled resolution per surface unless extrapolation is explicitly justified.
 
@@ -556,7 +585,7 @@ The older manuscript recorded independent reference checks for a hyperbolic disk
 For the compact scalar spectrum, save the first $N$ eigenvalues at each mesh width; evaluate both the Weyl slope and the small-time heat trace for nested spectral cutoffs and multiple fitting windows. Record $t_{\min}\lambda_{N-1}$, the fitted constant heat coefficient, the inferred real-valued genus, and the sensitivity to mesh and $N$. Compare to an independently computed $b_1=6$ from the compact cellular one-Hodge Laplacian. Across several independently generated surfaces of differing genus, keep the exact combinatorial genus hidden from scalar-spectrum estimators until evaluation. The Mizhaev polyhedron can serve as an out-of-class test after a verified intrinsic triangulation and cone-angle calculation; it should not be pooled with curvature-$-1$ surfaces under the hyperbolic area--genus formula. These are methodological requirements for a future benchmark, not additional results of the v0.4.5 run.
 
 \section{Take-away}
-The worked example separates three facts that are easy to blur together.  First, the ribbon graph already determines the topology: cusp cycles plus Euler characteristic give genus $3$ exactly.  Second, compactification is a geometric operation, not merely the act of adding three points, and it can substantially change the low spectrum.  Third, the compact spectrum still remembers coarse geometry: Weyl's law hears the genus.  The exact forward enumeration identifies two mixed-turn double-edge cycles; the relative Dirichlet spectral filter independently estimates their number as $2.186988$ at the common cutoff, yielding the correct rounded count. This is a reference-based numerical reconstruction, not a certified inverse theorem. A separate extension would compare the leading Weyl genus estimator with a finite-spectrum heat-trace estimator and assess whether genus remains recoverable for piecewise-flat cone surfaces. The additional heat-trace and polyhedral checks have not yet been numerically validated in this worked example.
+The worked example separates three facts that are easy to blur together.  First, the ribbon graph already determines the topology: cusp cycles plus Euler characteristic give genus $3$ exactly.  Second, compactification is a geometric operation, not merely the act of adding three points, and it can substantially change the low spectrum.  Third, the compact spectrum still remembers coarse geometry: Weyl's law hears the genus.  The exact forward enumeration identifies two mixed-turn double-edge cycles; the relative Dirichlet spectral filter independently estimates their number as $2.034185$ on the finest production mesh, with an unconstrained fixed-cutoff extrapolation of $1.997441$. All eight production comparisons round correctly. A first multi-length inversion recovers four of five rounded multiplicities, but trace $7$ remains unresolved. This is a reference-based numerical reconstruction, not a certified inverse theorem. A separate extension would compare the leading Weyl genus estimator with a finite-spectrum heat-trace estimator and assess whether genus remains recoverable for piecewise-flat cone surfaces. The additional heat-trace and polyhedral checks have not yet been numerically validated in this worked example.
 
 \bibliographystyle{unsrt}
 \bibliography{main}
