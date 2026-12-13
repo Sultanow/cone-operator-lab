@@ -68,6 +68,7 @@ The repeated pairs $(4,13)$ and $(6,10)$ are double edges.  The cyclic order $s=
 \centering
 \IfFileExists{figures/ribbon_graph.png}{\includegraphics[width=.62\textwidth]{figures/ribbon_graph.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/ribbon_graph.png}}}}}
 \caption{Underlying trivalent multigraph of the worked example.  The ribbon structure is the fixed cyclic order $0\to1\to2\to0$ at every vertex. The two short 2-cycles (double edges) are highlighted in red and green.}
+\label{fig:ribbon-graph}
 \end{figure}
 
 \section{Step 2: from the ribbon graph to a genus-3 surface}
@@ -130,6 +131,12 @@ Using $\chi(S)=2-2g-3$ gives independently
 
 An ideal triangle has area $\pi$ by the angle-deficit formula \cite[p.~5, Sec.~1.1]{Borthwick2012Hyperbolic}, so $\operatorname{Area}(S)=14\pi=43.9823\ldots$, in agreement with $\operatorname{Area}=-2\pi\chi$ \cite[p.~28, after Thm.~6.1]{Borthwick2012Hyperbolic} for $\chi(S)=-7$.
 
+Most of this area lies in the cusps. The canonical horocycles $y=1$ \cite[Sec.~2, preprint pp.~8--9]{BrooksMakover2004} cut each ideal triangle into a compact central region and three corner regions, each a copy of $\{0\le x\le1,\ y\ge1\}$. With the area element $dA=y^{-2}\,dx\,dy$ \cite[p.~4, Sec.~1.1]{Borthwick2012Hyperbolic} every corner region has area $\int_0^1\!\int_1^\infty y^{-2}\,dy\,dx=1$. A cusp of combinatorial length $k$ consists of $k$ corners, so its canonical neighbourhood has area exactly $k$, and the compact core has area $2n(\pi-3)$. Since $\sum_c k_c=6n$, the cusp neighbourhoods carry the fraction
+\[
+ \frac{6n}{2\pi n}=\frac{3}{\pi}\approx95.5\%
+\]
+of the area of \emph{every} Brooks--Makover surface. Here they have areas $24+14+4=42$ out of $14\pi$, and the core has area $14(\pi-3)=1.98230\ldots$; Figure~\ref{fig:fundamental-domain}(b) draws this to scale. A Euclidean picture that showed the cusps at their true size would therefore show little of the handles.
+
 \subsection*{2.1 A three-dimensional visualization of the same ribbon surface}
 The ribbon graph determines an abstract surface, but no preferred embedding into Euclidean three-space. Figure~\ref{fig:genus3-3d} is nevertheless built directly from the permutation data $(\sigma,\tau)$ of Step~1; it is not an unrelated genus-$3$ illustration. Exact are the combinatorics and the topology; the shape in $\mathbb R^3$ is a visualization map, not an isometric embedding of the hyperbolic metric.
 
@@ -152,6 +159,20 @@ The black curves are the $21$ ideal edges. Each runs from cusp to cusp, eight ti
 \IfFileExists{figures/genus3_cusp_funnels.png}{\includegraphics[width=\textwidth]{figures/genus3_cusp_funnels.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/genus3_cusp_funnels.png}}}}}
 \caption{Three-dimensional visualization generated directly from the ribbon data of the worked example ($n=7$, seed $12$); (a) and (b) show opposite sides. The compact core is a sphere with three handles; the cusps are horns of combinatorial length $k=24$ (blue), $14$ (orange) and $4$ (green). Black curves: the $21$ ideal edges, continuing inside each horn as $k$ meridians. Rings on the horns: horocycles $y=2,4,8,16$ (length $k/y$); red: the truncation horocycle $y=Y$ of Sec.~3.1 ($L\approx1$), beyond which the tail is drawn lighter. Radii are drawn $\propto y^{-1/2}$ for legibility; the transparent boundary of Sec.~3.3 lies further out at $Y'$ and is not shown. Only combinatorics and topology are exact; the Euclidean shape does not represent the hyperbolic metric.}
 \label{fig:genus3-3d}
+\end{figure}
+
+\subsection*{2.2 An exact intrinsic picture: a fundamental domain in the Poincar\'e disk}
+Figure~\ref{fig:genus3-3d} keeps the surface in one piece but distorts its metric. Figure~\ref{fig:fundamental-domain}(a) does the opposite: it cuts $S$ open and draws the hyperbolic metric exactly, in the conformal Poincar\'e disk. Thirteen of the $21$ graph edges form a spanning tree. Starting from triangle~$0$, the triangles are attached across these edges one at a time; because of zero shear each new triangle is the mirror image of its neighbour in the shared side. The $14$ ideal triangles then tile an ideal $16$-gon whose sides are the remaining eight edges, each appearing twice. The eight M\"obius maps that identify paired sides generate the deck group, and the $16$-gon is a fundamental domain in the sense of \cite[p.~7, Sec.~2]{Borthwick2012Hyperbolic}. Any spanning tree gives a fundamental domain of the same surface; among about $4{,}000$ trees that contain one edge of each double edge, we use the one whose triangle centres fit into the smallest hyperbolic disk.
+
+Before drawing, the script checks the combinatorics. Under the side pairings the $16$ ideal vertices fall into three cycles, with $10$, $5$ and $1$ polygon vertices carrying $24$, $14$ and $4$ triangle corners. The canonical horocycles of these vertices are mutually tangent at the edge midpoints, and their union inside the $16$-gon is exactly the union of the three cusp neighbourhoods. The white remainder is the compact core of area $14(\pi-3)$, which the Euclidean picture greatly exaggerates. For each double edge of Step~1 one edge lies in the tree and the other becomes a side pairing ($d$ and $e$). Each short geodesic of Sec.~6.2 is therefore a single arc through two adjacent triangles, and the script obtains trace $3$, i.e.\ translation length $\ell_2$, for $d$ and $e$ directly from the M\"obius maps, in agreement with the word computation. The pairing $c$ is parabolic; it fixes the single vertex of the $k=4$ cusp.
+
+Panel~(b) unrolls the three cusp neighbourhoods. With $t=\log y$ and $u=(x-k/2)\,e^{-t}$ one has $du\,dt=y^{-2}\,dx\,dy$. The map therefore preserves area, and the width at depth $t$ is the horocycle length $k e^{-t}$. The panel shows the area fraction $3/\pi$ and the truncation of Sec.~3.1 at horocycle length $L\approx1$ to scale.
+
+\begin{figure}[p]
+\centering
+\IfFileExists{figures/genus3_fundamental_domain.pdf}{\includegraphics[width=.92\textwidth]{figures/genus3_fundamental_domain.pdf}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/genus3_fundamental_domain.pdf}}}}}
+\caption{Supplementary intrinsic picture of the worked example ($n=7$, seed $12$). (a) Fundamental domain in the Poincar\'e disk, drawn exactly. The $14$ ideal triangles, numbered as the graph vertices of Figure~\ref{fig:ribbon-graph} and developed with zero shear along a spanning tree, tile an ideal $16$-gon (black); sides with equal letters are identified. Shaded: canonical cusp neighbourhoods $y\geq1$ of the cusps $k=24$ (blue), $14$ (orange) and $4$ (green), with thin horocycles at $y=2,4,8,16$. Red: truncation horocycles $y=Y$ of Sec.~3.1; at the $k=24$ cusp they are too small to be seen. Grey: the ideal edges. Purple: the two shortest closed geodesics (length $\ell_2=2\operatorname{arcosh}(3/2)$, Sec.~6.2), whose side pairings $d$ and $e$ have trace $3$. (b) The three cusp neighbourhoods unrolled with exact areas and horocycle lengths, $u=(x-k/2)e^{-t}$, $t=\log y$. Grey curves: the $k$ ideal edges entering each cusp; red: $y=Y$ (length $L\approx1$); dashed: beginning of the removed tail. The square has the area $14(\pi-3)\approx1.98$ of the compact core.}
+\label{fig:fundamental-domain}
 \end{figure}
 
 \section{Step 3: the cusped spectral problem}
