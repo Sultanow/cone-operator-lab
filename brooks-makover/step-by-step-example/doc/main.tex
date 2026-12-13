@@ -403,11 +403,11 @@ This closes an illustrative numerical round trip (the asymptotic genus identity 
 
 
 \subsection*{6.1a A second scalar estimator: the heat trace}
-The Weyl slope used above is a leading-order, area-based estimator. On the \emph{smooth closed} hyperbolic surface $\Sbar$ there is a second, theoretically independent way of extracting the genus from the scalar Laplace spectrum. For the nonnegative Laplacian, including its zero eigenvalue, define
+The Weyl slope used above is a leading-order, area-based estimator. On the \emph{smooth closed} hyperbolic surface $\Sbar$ there is a second way of extracting the genus from the scalar Laplace spectrum. For the nonnegative Laplacian, including its zero eigenvalue, define
 \[
  H(t)=\operatorname{Tr}(e^{-t\Delta_{\Sbar}})=\sum_{j=0}^{\infty}e^{-t\lambda_j},\qquad t>0.
 \]
-The two-dimensional small-time expansion is
+The two-dimensional small-time expansion (see \cite[Sec.~4.1, Eq.~(4.27)]{Vassilevich2003}) is
 \[
  H(t)=\frac{A}{4\pi t}+\frac{1}{24\pi}\int_{\Sbar}\!\operatorname{Scal}\,dA+O(t)
  =\frac{A}{4\pi t}+\frac{\chi(\Sbar)}6+O(t).
@@ -425,7 +425,7 @@ This is an \emph{analytical prediction}, not an additional numerical result of t
 One should report $\widehat c_0(N,h,t_{\min},t_{\max})$ with its dependence on these parameters, rather than a single rounded genus. A fitted $\widehat g=1-3\widehat c_0$ becomes evidence for integer $g$ only once discretization error, spectral-tail effects and fitting-window sensitivity are controlled. In particular, mesh refinement alone does not control the missing high-frequency spectrum.
 
 \subsection*{6.1b Hodge--Laplacian: an exact topological cross-check}
-A complementary, but conceptually different, test uses the Laplacian on \emph{one-forms}. For any connected, closed, orientable genus-$g$ surface, Hodge theory gives
+A complementary, but conceptually different, test uses the Laplacian on \emph{one-forms}. For any connected, closed, orientable genus-$g$ surface, Hodge theory gives \cite[Secs.~2, 7]{ArnoldFalkWinther2006}
 \[
  \dim\ker\Delta_1=b_1=2g.
 \]
@@ -446,7 +446,7 @@ The local geometry now contains Euclidean cone points. If $\alpha_v$ is the tota
  +\sum_v\frac{4\pi^2-\alpha_v^2}{24\pi\alpha_v}+o(1),
  \qquad t\downarrow0,
 \]
-with the standard self-adjoint (Friedrichs) Laplacian; see \cite{Cheeger1983}. Gauss--Bonnet determines $\sum_v(2\pi-\alpha_v)=2\pi\chi$, but the displayed constant is \emph{nonlinear} in the angles. Hence it cannot in general be replaced by $\chi/6$, and the unknown genus cannot be inferred from this one scalar coefficient without supplementary geometric information or assumptions. A successful fit of the cone coefficient must not be reported as a genus determination by itself.
+with the standard self-adjoint (Friedrichs) Laplacian; see \cite{Cheeger1983}; for the explicit two-dimensional coefficient, see \cite[Theorem~1, Eq.~(13), preprint p.~9]{Kokotov2009}. Gauss--Bonnet determines $\sum_v(2\pi-\alpha_v)=2\pi\chi$, but the displayed constant is \emph{nonlinear} in the angles. Hence it cannot in general be replaced by $\chi/6$, and the unknown genus cannot be inferred from this one scalar coefficient without supplementary geometric information or assumptions. A successful fit of the cone coefficient must not be reported as a genus determination by itself.
 
 A controlled extension would triangulate the eight prescribed planar polygonal faces while preserving their edge identifications, refine the intrinsic surface mesh, compute converged scalar eigenvalues, and compare the fitted heat constant to the independent cone-angle prediction. The exact cellular Hodge nullity provides a separate $b_1=6$ check. Finally, one can ask whether a classifier trained on finite scalar spectra of \emph{multiple} smooth and polyhedral surfaces can infer genus without being supplied the face incidence structure, area, curvature normalization or cone angles. No polyhedral spectral values or classification accuracies are claimed in this note; the proposed comparison tests a genuinely different inverse setting.
 
