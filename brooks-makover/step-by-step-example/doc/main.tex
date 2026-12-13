@@ -1,0 +1,519 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,hyperref,xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\newcommand{\Sbar}{\overline S}
+\title{\textbf{Hearing the Graph?}\\A Pencil-and-Paper Walk Through One Genus-3 Brooks--Makover Surface}
+\author{Worked example for discussion}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We work through one small Brooks--Makover example from the ribbon graph to a cusped hyperbolic surface, from there to a compact genus-3 surface, and finally back from spectral data to geometric and combinatorial information.  The purpose is pedagogical: every topological step can be checked by hand, while the numerical steps reduce to standard finite-element matrices and a small number of diagnostic identities.  For the example $n=7$, seed $12$, the ribbon graph has $14$ trivalent vertices and $21$ edges.  Its ribbon permutation has three face cycles of lengths $24$, $14$, and $4$, hence the associated cusped surface has three cusps and Euler characteristic $-7$; its compactification has Euler characteristic $-4$ and genus $3$.  In a refinement study the first positive discrete $L^2$ eigenvalue of the cusped surface stabilizes near $0.232$, whereas the first positive eigenvalue of the compactification stabilizes near $0.468$.  These values are not expected to agree: compactification changes the spectral problem.  A pilot Weyl-law fit to the compact spectrum returns a genus close to $3$, while direct enumeration of ribbon words identifies two shortest primitive geodesics on the cusped surface. Recovering their multiplicity from numerical spectral data remains an inverse experiment.
+\end{abstract}
+
+\section{What we want to compute}
+The complete chain is
+\[
+\boxed{\text{ribbon graph}}\to
+\boxed{\text{cusped surface }S}\to
+\boxed{\operatorname{Spec}(S)}
+\]
+\[
+\boxed{\text{compactification }\Sbar}\to
+\boxed{\operatorname{Spec}(\Sbar)}\to
+\boxed{\text{inverse information}}.
+\]
+The example is deliberately small.  The principal numerical operations are sparse generalized eigenvalue solves, a scalar DtN root search, and the Newton solution of the Liouville equation used in the compactification.
+
+\paragraph{Numerical-status note.}
+The numerical values below are a didactic pilot computation using the same formulas as the production code and three mesh widths $h=0.12,0.10,0.08$.  In the environment in which this note was prepared, the production Shewchuk \texttt{triangle} dependency was unavailable, so the central polygons were triangulated by a Delaunay fallback.  The final circulated version should rerun the stated command with the production v0.4.5 mesher and replace the pilot numbers by the native JSON output.  The combinatorial identities are exact; the spectral and uniformization results remain numerical. The pilot FEM values and Weyl fit have not been independently recomputed for this revision.
+
+\section{Step 1: the ribbon graph}
+The Brooks--Makover construction uses $2n$ ideal triangles \cite[Sec.~2, preprint pp.~6--10]{BrooksMakover2004}. The configuration model pairs $6n$ darts uniformly, allowing loops and multiple edges; we condition on connectivity and require $g\geq2$ for closed hyperbolic uniformization.  We choose
+\[
+ n=7,
+\]
+so the ribbon graph has $14$ vertices.  Each graph vertex has degree $3$, hence the number of graph edges is
+\[
+ E_G=\frac{3\cdot 14}{2}=21.
+\]
+Label a dart by $d=3v+s$, where $v\in\{0,\dots,13\}$ is the graph vertex and $s\in\{0,1,2\}$ is its position in the cyclic order.  The ribbon rotation is
+\[
+ \sigma(3v+s)=3v+(s+1\bmod 3).
+\]
+For seed $12$, the side-pairing involution $\tau$ consists of the following $21$ pairs:
+\begin{center}
+\small
+\begin{tabular}{rrrrrrr}
+$(0,29)$ & $(1,6)$ & $(2,4)$ & $(3,17)$ & $(5,21)$ & $(7,15)$ & $(8,23)$\\
+$(9,14)$ & $(10,27)$ & $(11,33)$ & $(12,41)$ & $(13,39)$ & $(16,35)$ & $(18,32)$\\
+$(19,30)$ & $(20,37)$ & $(22,36)$ & $(24,31)$ & $(25,38)$ & $(26,34)$ & $(28,40)$
+\end{tabular}
+\end{center}
+Equivalently, the underlying trivalent multigraph has edges
+\[
+\begin{split}
+&(0,9),(0,2),(0,1),(1,5),(1,7),(2,5),(2,7),(3,4),(3,9),(3,11),\\
+&(4,13),(4,13),(5,11),(6,10),(6,10),(6,12),(7,12),(8,10),(8,12),(8,11),(9,13).
+\end{split}
+\]
+The repeated pairs $(4,13)$ and $(6,10)$ are double edges.  The cyclic order $s=0,1,2$ at each vertex is part of the data; without it we would have a graph, but not a ribbon graph.
+
+\begin{figure}[h]
+\centering
+\IfFileExists{figures/step-by-step/ribbon_graph.png}{\includegraphics[width=.62\textwidth]{figures/step-by-step/ribbon_graph.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/step-by-step/ribbon_graph.png}}}}}
+\caption{Underlying trivalent multigraph of the worked example.  The ribbon structure is the fixed cyclic order $0\to1\to2\to0$ at every vertex. The two short 2-cycles (double edges) are highlighted in red and green.}
+\end{figure}
+
+\section{Step 2: from the ribbon graph to a genus-3 surface}
+Each graph vertex is replaced by an ideal hyperbolic triangle with vertices $0,1,\infty$ in the upper half-plane. Paired sides are glued by orientation-compatible isometries matching their distinguished midpoints (zero shear) \cite[Sec.~2, preprint pp.~7--8]{BrooksMakover2004}.  Therefore
+\[
+ F=14.
+\]
+Every paired pair of triangle sides becomes one edge of the triangulated surface, so
+\[
+ E=21.
+\]
+The ideal vertices are identified according to the face permutation
+\[
+ \varphi=\tau\circ\sigma.
+\]
+Starting at dart $0$, for example,
+\[
+0\xrightarrow{\sigma}1\xrightarrow{\tau}6,
+\]
+and continuing this operation gives the cycle
+\[
+(0,6,15,35,11,14,41,13,9,27,40,12,39,28),
+\]
+of length $14$.  The other two $\varphi$-cycles are
+\[
+\begin{split}
+ &(1,4,21,36,20,32,19,37,25,34,16,3,\,\\
+ &\qquad 2,29,10,33,26,31,18,30,24,38,22,8),\\
+ &(5,17,7,23),
+\end{split}
+\]
+of lengths $24$ and $4$. These are the always-turn-left paths of Brooks and Makover \cite[Def.~2.1, preprint pp.~8--9]{BrooksMakover2004}; they are not arbitrary graph cycles. The general identities are $\sum_c k_c=6n$ and $g=1+(n-V)/2$ for a connected surface.  Hence there are exactly
+\[
+ V=3
+\]
+ideal vertices after gluing, i.e. three cusps, with cusp lengths
+\[
+(k_1,k_2,k_3)=(24,14,4).
+\]
+There are two closely related Euler characteristics, and it is useful to distinguish them.  If the three ideal vertices are filled in as points, the resulting compactification has
+\[
+ \chi(\overline S)=V-E+F=3-21+14=-4.
+\]
+For a closed oriented surface, $\chi(\overline S)=2-2g$, hence
+\[
+ -4=2-2g
+ \quad\Longrightarrow\quad
+ \boxed{g=3}.
+\]
+For the punctured surface itself the three ideal vertices are not points of the surface, so
+\[
+ \chi(S)=F-E=14-21=-7.
+\]
+Using $\chi(S)=2-2g-3$ gives independently
+\[
+ -7=2-2g-3
+ \quad\Longrightarrow\quad
+ g=3.
+\]
+
+The area of the complete cusped hyperbolic surface is equally transparent (Gauss--Bonnet; see also \cite[Ch.~1, pp.~1--30]{Buser1992}).  An ideal hyperbolic triangle has area $\pi$, so
+\[
+ \operatorname{Area}(S)=14\pi=43.9823\ldots.
+\]
+This agrees with Gauss--Bonnet for a genus-$3$ surface with $3$ cusps:
+\[
+ \operatorname{Area}(S)=2\pi(2g-2+V)=2\pi(4+3)=14\pi.
+\]
+
+\subsection*{2.1 A three-dimensional visualization of the same ribbon surface}
+The ribbon graph determines an abstract surface, but it does not come with a preferred embedding into ordinary Euclidean three-space.  Nevertheless, it is useful to construct a three-dimensional model in which the handles and the three cusp ends can be inspected interactively.  The visualization used here is built directly from the same permutation data $(\sigma,\tau)$ as the calculation above; it is therefore not an unrelated genus-$3$ illustration.  What is exact is the combinatorics and topology of the surface.  The particular shape seen in $\mathbb R^3$ is a visualization map and must not be confused with an isometric embedding of the hyperbolic metric. In particular, spectral layout, repulsion, subdivision and smoothing do not guarantee an injective map: triangle intersections may remain. The abstract mesh, rather than its Euclidean image, carries the topology.
+
+The construction is deliberately elementary.  Each of the $14$ ideal triangles is first replaced by a truncated triangle, i.e. a Euclidean hexagon.  The three long sides represent the sides of the original ideal triangle and are glued in pairs according to the same involution $\tau$ listed in Step~1.  The three short sides created by truncating the ideal vertices are left unglued.  After all $21$ side identifications these short sides join into exactly three boundary components.  Thus the mesh has the same three cusp cycles as the ribbon calculation, of combinatorial lengths
+\[
+ 24,\qquad14,\qquad4.
+\]
+Before any rendering is performed the program verifies
+\[
+ F=14,\qquad E=21,\qquad V_{\rm cusp}=3,
+\]
+\[
+ \chi(\overline S)=V_{\rm cusp}-E+F=-4,\qquad
+ \chi(S)=F-E=-7,
+\]
+and hence $g=3$ by either the compact or punctured Euler formula.  This is a useful safeguard: the three-dimensional picture is generated only after the combinatorial surface has passed the same topology checks as the pencil-and-paper calculation.
+
+To obtain a readable embedding, the vertices of this exact triangulated complex are first placed in $\mathbb R^3$ using the first three nonconstant eigenvectors of the combinatorial graph Laplacian of the mesh.  This \emph{spectral embedding} is used only as a geometric layout device; these eigenvectors are not the Laplace--Beltrami eigenfunctions computed in Steps~3 and~5.  A mild Laplacian relaxation then removes unnecessary distortion while the three boundary components are kept identifiable.
+
+For visual clarity each boundary component is extended by a sequence of open rings whose radius increases smoothly with the distance from the compact core.  These extensions produce the three visible trumpet-shaped ends.  Topologically they are just collars attached to the existing boundary circles, so they do not change the genus or the number of ends.  Finally the triangular mesh is subdivided and smoothed, and the surface is rendered with a light material and fine mesh edges.  The complete visualization chain is therefore
+\[
+\begin{gathered}
+\boxed{(\sigma,\tau)}\longrightarrow
+\boxed{14\text{ truncated triangles}}\longrightarrow
+\boxed{21\text{ side identifications}}\\
+\Downarrow\\
+\boxed{g=3,\;3\text{ boundary components}}\longrightarrow
+\boxed{\text{3D visualization}}.
+\end{gathered}
+\]
+The final model may be rotated, zoomed, and inspected interactively.  It can also be exported as OBJ or STL.  Such an export is useful for communication, but an open, potentially self-intersecting mesh is not automatically suitable for 3D printing. The flaring collars are illustrative; actual hyperbolic cusp circumferences shrink towards infinity.
+
+\begin{figure}[h]
+\centering
+\IfFileExists{figures/step-by-step/genus3_ribbon_surface_smooth.png}{\includegraphics[width=.78\textwidth]{figures/step-by-step/genus3_ribbon_surface_smooth.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/step-by-step/genus3_ribbon_surface_smooth.png}}}}}
+\caption{Three-dimensional visualization generated directly from the ribbon data of the worked example.  The abstract mesh has the topology and three cusp boundary components of the $n=7$, seed $12$ surface. The Euclidean map and trumpet shape are illustrative and may self-intersect; they do not represent the intrinsic hyperbolic metric.}
+\end{figure}
+
+\section{Step 3: the cusped spectral problem}
+A complete finite-area cusped hyperbolic surface does \emph{not} have the same spectral structure as a compact surface.  Its continuous spectrum starts at
+\[
+ \frac14,
+\]
+and it may additionally possess finitely many square-integrable eigenvalues below $1/4$ (including the constant zero mode), as well as embedded eigenvalues above the threshold \cite[Sec.~1, advance-access pp.~3--4; Sec.~6.3, p.~18]{LevitinStrohmaier2021}. A small $L^2$ eigenfunction need not be cuspidal in the strict sense of having zero constant Fourier mode.  Therefore the natural low-energy question is:
+\begin{quote}
+Does this particular surface have a positive discrete $L^2$ eigenvalue below $1/4$, and if so, where?
+\end{quote}
+
+\subsection*{3.1 Truncating the cusp}
+Numerically we cut each cusp at a horocycle of length approximately
+\[
+ L_0=1.
+\]
+In standard cusp coordinates $x\in\mathbb R/k\mathbb Z$, $y\geq1$, the metric is $y^{-2}(dx^2+dy^2)$. The canonical horocycle at $y=1$ has length $k$ \cite[Sec.~2, preprint pp.~8--9]{BrooksMakover2004}. A horizontal circle at height $Y$ has length
+\[
+ L(Y)=\int_0^k\frac{dx}{Y}=\frac{k}{Y}.
+\]
+Thus the ideal cut is $Y=k/L_0$. On the logarithmic mesh we instead use
+\[
+ J=\max(0,\operatorname{round}(\log(k/L_0)/h)),\quad
+ Y=e^{Jh},\quad L=k/Y.
+\] Each removed infinite tail has area $\int_Y^\infty k y^{-2}\,dy=L$.
+For the finest pilot mesh $h=0.08$, the three actual cut lengths are
+\[
+0.97829,\qquad0.99906,\qquad1.02664,
+\]
+with corresponding heights
+\[
+24.5325,\qquad14.0132,\qquad3.89619.
+\]
+The exact area of the truncated thick part is therefore
+\[
+14\pi-(0.97829+0.99906+1.02664)=40.97830.
+\]
+The discrete finite-element area is $41.00374$, a relative discrepancy of about $6.2\times10^{-4}$.
+
+\subsection*{3.2 The finite-element matrices}
+On each Euclidean chart triangle $T_e$ with area $A_e$, P1 basis functions give the familiar local stiffness matrix
+\[
+ (K_e)_{ij}=A_e\,\nabla\phi_i\cdot\nabla\phi_j.
+\]
+Because Dirichlet energy is conformally invariant in two dimensions, the hyperbolic metric enters the mass matrix rather than the stiffness matrix.  For constant local density $\rho_e$ the elementary mass formula is
+\[
+ M_e\approx \frac{\rho_e A_e}{12}
+ \begin{pmatrix}
+ 2&1&1\\1&2&1\\1&1&2
+ \end{pmatrix}.
+\]
+The implementation instead integrates the varying chart density using six-point degree-four quadrature. After identification of matching boundary degrees of freedom and global assembly, the linear discrete eigenproblem for the truncated Neumann problem or the compact problem is
+\[
+ Ku=\lambda Mu.
+\]
+\subsection*{3.3 The infinite cusp as a boundary operator}
+There are three distinct domains: the truncated core $S_Y$ (a Neumann reference problem), an extended core with finite cusp strips, and the compactification. In the cusped calculation the implementation extends each strip to $Y'=Y\exp(h\operatorname{round}(T_{\rm ext}/h))$ with nominal $T_{\rm ext}=5$ in this example. The transparent boundary condition is applied at $Y'$, not at the cap interface $Y$.
+
+The domain-decomposition principle is described by Levitin and Strohmaier \cite[Sec.~1, advance-access p.~3; Secs.~3--5, pp.~8--12; Sec.~7.1, p.~20]{LevitinStrohmaier2021}. Their exterior Neumann-to-Dirichlet (NtD) operator in Sec.~4, pp.~10--11, and Eq.~(10), p.~15, treats the nonzero Fourier modes explicitly; the constant mode is handled separately. Our implementation uses the exterior Dirichlet-to-Neumann (DtN) formulation and retains the square-integrable zero mode for $0<\lambda<1/4$. This is the same transmission principle, not the identical scattering algorithm.
+
+Use the nonnegative Laplacian $\Delta_+=-y^2(\partial_x^2+\partial_y^2)$ and set $\nu=\sqrt{1/4-\lambda}$. For boundary values expanded in $e^{2\pi imx/k}$ the square-integrable continuation has radial factors
+\[
+ q_m(y)=\begin{cases}
+ y^{1/2-\nu},&m=0,\\
+ \sqrt y\,K_\nu(2\pi |m|y/k),&m\ne0.
+ \end{cases}
+\]
+The other zero-mode solution $y^{1/2+\nu}$ is excluded by $L^2(y^{-2}dx\,dy)$ integrability. With the unit normal pointing from the retained core towards increasing $y$, the boundary condition is
+\[
+ \partial_n v=T(\lambda)v,\qquad
+ T(\lambda)e^{2\pi imx/k}=Y'\frac{q_m'(Y')}{q_m(Y')}e^{2\pi imx/k}.
+\]
+The zero-mode multiplier is $1/2-\nu$; it must not simply be discarded. The sign is opposite to the outward normal of the removed exterior. The continuous DtN is exact on the model cusp; its finite Fourier and FEM realization is approximate. Green's identity gives
+\[
+ [K-D(\lambda)]\mathbf v=\lambda M\mathbf v,
+ \qquad D_{ij}(\lambda)=\int_{\partial S_{Y'}}\phi_i T(\lambda)\phi_j\,ds.
+\]
+In the archived v0.4.5 implementation each trial $\lambda$ freezes $D$, solves a sparse generalized eigenproblem using SciPy's ARPACK interface \texttt{eigsh} in shift-invert mode, filters the constant-like mode, and searches for a root of $\mu_1(\lambda)-\lambda$. No SLEPc computation is claimed here. The DtN pilot solve finds in our example
+\[
+ \boxed{\lambda_1(S)\approx0.23207<\tfrac14}.
+\]
+This is numerical evidence for a small positive $L^2$ eigenvalue below the continuous spectrum threshold, not a certified enclosure or a proof that no smaller positive eigenvalue was missed.
+
+The refinement values are
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$h$ & $\lambda_1(S)$ & comment\\
+\midrule
+0.12 & 0.2324693 & DtN root\\
+0.10 & 0.2322749 & DtN root\\
+0.08 & 0.2320743 & DtN root\\
+\bottomrule
+\end{tabular}
+\end{center}
+The convergence is numerical evidence, not a certified error bound. All three meshes use the same nominal cut and extension parameters; this is not an independent cutoff-sensitivity test. Repeat at several $L_0$ and $T_{
+m ext}$ to check truncation and Fourier discretization sensitivity. Numerical non-detection of a root is not eigenvalue exclusion.
+
+\section{Step 4: compactification}
+Topologically, compactification simply fills each puncture by one point.  Geometrically, however, one must also replace the cusp metric by the unique smooth hyperbolic metric in the resulting conformal class.
+
+Near a cusp of combinatorial length $k$, use the cusp coordinate $z=x+iy$ and the punctured-disk coordinate
+\[
+ w=\exp\!\left(\frac{2\pi i z}{k}\right).
+\]
+At the truncation horocycle of length $L$, the disk radius is
+\[
+ r_0=\exp\!\left(-\frac{2\pi}{L}\right).
+\]
+For our three cut lengths this gives radii approximately
+\[
+0.00162,\qquad0.00186,\qquad0.00220.
+\]
+We attach a small disk to each boundary circle and obtain a smooth topological genus-$3$ surface equipped initially with an auxiliary metric $g_0$.  We then seek
+\[
+ \bar g=e^{2u}g_0
+\]
+with constant Gaussian curvature $-1$.  With the convention
+\[
+ K_{e^{2u}g_0}=e^{-2u}(K_{g_0}-\Delta_{g_0}u),
+\]
+the target condition $K_{\bar g}=-1$ becomes the Liouville equation
+\[
+ \Delta_{g_0}u=K_{g_0}+e^{2u}.
+\]
+Here $\Delta_{g_0}=\operatorname{div}_{g_0}\nabla$ in the curvature formula (opposite sign to $\Delta_+$). For the numerical reference metric, hyperbolic on $S_Y$ and flat on the caps, the curvature source includes the interface contribution. In the code the discrete curvature vector is
+\[
+ c_i=-\int_{S_Y}\phi_i\,dA+\sum_c(2\pi/L_c-1)\int_{\Gamma_c}\phi_i\,ds.
+\]
+Writing $m_i$ for the lumped reference mass, the Newton residual and Jacobian are
+\[
+ R_i=(K\mathbf u)_i+c_i+m_i e^{2u_i},\qquad
+ H=K+\operatorname{diag}(2m_i e^{2u_i}).
+\]
+Each Newton step solves $H\delta=-R$ with backtracking. The resulting metric is a discrete uniformization, not a certified exact constant-curvature metric. The underlying conformal compactification is discussed in \cite[Sec.~1, preprint pp.~4--6]{BrooksMakover2004}.
+
+For $h=0.08$ the Newton residual is
+\[
+ 2.6\times10^{-14},
+\]
+and the compactified area is
+\[
+25.15105.
+\]
+Gauss--Bonnet predicts exactly
+\[
+ \operatorname{Area}(\Sbar)=4\pi(g-1)=8\pi=25.13274,
+\]
+so the relative area discrepancy is roughly $7.3\times10^{-4}$.  The discrete curvature sum gives $\chi\approx-4.00405$, again close to the exact value $-4$.
+
+The conformal correction is strongest near the cap boundary.  On the height-$1$ horocycles its mean is approximately
+\[
+-0.137\quad(k=24),\qquad -0.139\quad(k=14),\qquad -0.445\quad(k=4).
+\]
+In this pilot the shortest cusp cycle has the largest magnitude of the three reported means. This motivates, but does not establish, locality. The broader study distinguishes this height-one mean from a puncture-density estimate. In the radial disk model the latter is estimated at actual horocycle length $\ell$ by
+\[
+ \widehat c_0=\exp\{2[\langle u_h\rangle_\ell-\log(2\pi/\ell)+2\pi/\ell]\}.
+\]
+The unit disk has reference density $4$ at its centre, not a universal constraint on the fitted value. A radial fit on sampled circles is not identification of the exact local metric; nodal extrema are not certified continuum bounds. For an ensemble, fit cusp-length and size effects before testing global graph covariates, and resample independent surfaces within size strata, not individual cusps.
+
+\section{Step 5: recompute the spectrum after compactification}
+The compact surface has a purely discrete spectrum
+\[
+0=\lambda_0<\lambda_1\le\lambda_2\le\cdots.
+\]
+For $h=0.08$ the first values are
+\[
+\begin{split}
+0,&\ 0.468084,\ 1.598803,\ 2.248301,\ 3.096181,\ 3.265914,\\
+ &3.501861,\ 4.175351,\ 4.461063,\ 5.043775,\ldots
+\end{split}
+\]
+The first eigenvalue again stabilizes under refinement:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$h$ & $\lambda_1(S)$ & $\lambda_1(\Sbar)$\\
+\midrule
+0.12 & 0.232469 & 0.469456\\
+0.10 & 0.232275 & 0.468826\\
+0.08 & 0.232074 & 0.468084\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{figures/step-by-step/convergence.png}{\includegraphics[width=.72\textwidth]{figures/step-by-step/convergence.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/step-by-step/convergence.png}}}}}
+\caption{Refinement of the cusped and compact spectral problems.  Each sequence is internally stable; the two limits are not expected to coincide.}
+\end{figure}
+
+This is an important conceptual point.  Compactification is \emph{not} an isospectral operation.  The correct consistency questions are therefore not
+\[
+\lambda_j(S)\stackrel{?}{=}\lambda_j(\Sbar),
+\]
+but rather:
+\begin{enumerate}
+\item Does the topology remain genus $3$?  Yes.
+\item Does Gauss--Bonnet hold numerically?  Yes, to the mesh error shown above.
+\item Is the discrete Liouville residual small? Yes, at the reported pilot resolution.
+\item Do the eigenvalues of each spectral problem stabilize as $h\downarrow0$?  Yes in this pilot study.
+\end{enumerate}
+The change from $0.232$ to $0.468$ is consistent with the change of geometry and spectral problem; equality is not a validation criterion.
+
+\section{Step 6: what can we hear back?}
+There are two levels of inverse information.
+
+\subsection*{6.1 The easy inverse result: hear the genus}
+For a closed hyperbolic surface, Weyl's law \cite[pp.~1--2, Eq.~(1.2), with the square-root spectral parameter converted to $\lambda$]{Mueller2007} and Gauss--Bonnet give
+\[
+ N(\lambda)\sim\frac{\operatorname{Area}(\Sbar)}{4\pi}\lambda=(g-1)\lambda.
+\]
+Thus the slope of the counting function $N(\lambda)$ determines $g-1$.  A least-squares fit to the first $24$ positive computed eigenvalues (fitting $j=a\lambda_j+b$ with a free intercept) gives
+\[
+ \text{slope}\approx1.9454,
+\]
+hence
+\[
+ g_{\rm heard}=1+1.9454\approx2.9454.
+\]
+Rounding to the nearest admissible integer gives
+\[
+ \boxed{g=3}.
+\]
+This closes an illustrative numerical round trip (the asymptotic genus identity is exact, whereas rounding the finite fit is not a certified inference):
+\[
+\text{graph}\to g=3\to\operatorname{Spec}(\Sbar)\to g\approx3.
+\]
+
+\subsection*{6.2 From ribbon cycles to primitive geodesics: an exact forward check}
+For closed hyperbolic surfaces, Huber's theorem identifies the full Laplace spectrum with the unmarked length spectrum, including multiplicities \cite[Ch.~9, pp.~224--267]{Buser1992}. For the original \emph{cusped} Brooks--Makover surface $S$, the ribbon coding has a particularly simple form \cite[Sec.~2, preprint p.~10]{BrooksMakover2004}; see also Petri and Th\"ale \cite[preprint pp.~2--3, Sec.~2.3, p.~8]{PetriThale2017} for word equivalences and short-length statistics. These statements concern different metrics: the word formula is exact on $S$, not automatically on $\overline S$.
+
+At each triangle, an incoming dart $a$ is followed by exit dart $\sigma(a)$ (turn $L$) or $\sigma^{-1}(a)$ (turn $R$). For an exit dart $d$, first cross to $a=\tau(d)$. The matrices are
+\[
+ L=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+ R=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad
+ \ell_S(w)=2\operatorname{arcosh}(\operatorname{tr}(M_w)/2),
+\]
+where $M_w$ is the product of the letters in a mixed word $w$. Constant words are parabolic (trace $2$) and circle cusps, not positive-length closed geodesics. Count primitive closed non-backtracking dart walks modulo cyclic shifts and reversal (the latter reverses the word and exchanges $L$ and $R$). Primitivity refers to the actual dart walk, not just its letter pattern. Distinct walks with equal word traces must retain their multiplicities.
+
+For the two double edges of Step~1 the entire calculation is short enough to do by hand:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Graph vertices & Exit darts & Entry darts & Turns & Trace\\
+\midrule
+$(4,13)$ & $(12,39)$ & $(41,13)$ & $LR$ & $3$\\
+$(6,10)$ & $(18,30)$ & $(32,19)$ & $LR$ & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For instance $12\xrightarrow{\tau}41\xrightarrow{\sigma}39\xrightarrow{\tau}13\xrightarrow{\sigma^{-1}}12$. Both walks are primitive, and
+\[
+ LR=\begin{pmatrix}2&1\\1&1\end{pmatrix},\qquad
+ \boxed{\ell_2=2\operatorname{arcosh}(3/2)=1.9248473002\ldots}.
+\]
+The reverse orientations give $RL$ and do not count as additional unoriented cycles. Any mixed positive word of length $q$ has trace at least $q+1$: after cyclic rotation it starts with $LR$ or $RL$ (trace $3$), and each further letter increases the trace by at least one, since the off-diagonal entries are positive. Consequently trace $3$ occurs only for mixed words of length two. For this loop-free graph the multiplicity at $\ell_2$ on $S$ is exactly the number of mixed-turn double-edge cycles, here two. In general some double edges can be parabolic; with loops, nonsimple walks must also be considered. We therefore distinguish the count $C_2$ of all simple two-edge cycles from the count $C_2^{\rm hyp}$ of mixed-turn ones.
+
+\paragraph{Executable enumeration.}
+The v0.4.5 combinatorial routine \texttt{cycle\_and\_length\_features} was rerun on $(n,\mathrm{seed})=(7,12)$ with $W=8$; its generated pairings agree with Step~1. It enumerates primitive closed walks of at most $W$ darts, excludes parabolic words from the length spectrum, and counts each unoriented walk once. The guaranteed conservative complete length window is
+\[
+ \ell<\ell_{\rm cut}=2\operatorname{arcosh}((W+1)/2)=4.36928758\ldots.
+\]
+The following are fresh combinatorial counts, not values inferred from eigenvalues:
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Cycle length & 2 & 4 & 6 & 8\\
+\midrule
+Simple cycles (unoriented) & 2 & 7 & 4 & 14\\
+Primitive walks revisiting a vertex & 0 & 0 & 4 & 9\\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{rrr}
+\toprule
+Trace & $\ell_S$ & Multiplicity\\
+\midrule
+3 & 1.924847 & 2\\
+5 & 3.133598 & 3\\
+6 & 3.525494 & 1\\
+7 & 3.849695 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+The right table counts nine primitive unoriented hyperbolic geodesics below the stated cutoff. The nonsimple-walk count is a graph-level tangle proxy, not the geometric tangle definition used in Weil--Petersson theory.
+
+\subsection*{6.3 Can one hear the two cycles? The inverse experiment}
+The full unmarked length spectrum loses the labeling of curves, and distinct words can share a trace: for example, $L^2R^2$ and $L^4R$ both have trace $6$, despite their different combinatorial lengths. Thus the experiment targets short-cycle counts rather than reconstruction of the entire graph. For a closed hyperbolic surface $X$, write $r_j^2=\lambda_j-1/4$ and use an even admissible test function $h$ with Fourier transform $\widehat h(t)=(2\pi)^{-1}\int_{\mathbb R} h(r)e^{-irt}\,dr$. The Selberg trace formula in the oriented primitive-geodesic convention reads
+\[
+\begin{split}
+ \sum_j h(r_j)-\frac{\operatorname{Area}(X)}{4\pi}
+ \int_{\mathbb R}h(r)r\tanh(\pi r)\,dr
+ =\sum_{\gamma\ {\rm prim.}}\sum_{m\ge1}
+ \frac{\ell_\gamma\widehat h(m\ell_\gamma)}{2\sinh(m\ell_\gamma/2)}.
+\end{split}
+\]
+See \cite[p.~5, Eq.~(2.4)]{Mueller2007} and \cite[Ch.~9, pp.~224--267]{Buser1992} for the classical Selberg identity \cite{Selberg1956}. When comparing with the unoriented graph counts, combine both orientations consistently. Repetitions ($m\ge1$), the zero eigenvalue and imaginary $r_j$ for small eigenvalues must be included. For a first implementation, take the Gaussian test family
+\[
+ h_{t,\sigma}(r)=e^{-r^2/(2\sigma^2)}\cos(tr),\qquad
+ \widehat h_{t,\sigma}(u)=\frac{\sigma}{2\sqrt{2\pi}}
+ \left(e^{-\sigma^2(u-t)^2/2}+e^{-\sigma^2(u+t)^2/2}\right).
+\]
+Here $\sigma>0$ is a spectral bandwidth, unrelated to the ribbon permutation. Varying $t$ scans a smoothed length distribution. Increasing $\sigma$ improves length resolution at the expense of requiring more accurate high eigenvalues. In an isolated peak at a primitive length $\ell$ with no repetitions from shorter lengths, the combined weight of $C$ unoriented geodesics is $C\ell/\sinh(\ell/2)$ times $\widehat h_{t,\sigma}(\ell)$ in this convention. In particular at the trace-$3$ length the forward prediction is a geometric weight $2\ell_2/\sinh(\ell_2/2)$, once the appropriate noncompact terms have been accounted for. A finite spectral sum need not reproduce that weight accurately. Subtract the area term rather than interpreting the raw spectral sum as a cycle count.
+
+There are two distinct experiments:
+\begin{enumerate}
+ \item On $S$, seek the trace-$3$ peak at the exact predicted $\ell_2$. The finite-area trace formula also contains scattering and parabolic terms \cite[p.~16, Eq.~(4.1)]{Mueller2007}. The few subthreshold eigenvalues from Step~3 are insufficient; further discrete spectral and scattering data are needed. The NtD scattering method of \cite[Sec.~6.1, advance-access pp.~14--16]{LevitinStrohmaier2021} is a possible route.
+ \item On $\overline S$, use the closed trace formula on a larger converged FEM spectrum. The target geodesics may change length, merge into the same free homotopy class or become contractible after filling punctures. Their compact lengths must be measured independently where the classes survive; a fixed peak at $\ell_2$ is not assumed. Test whether spectral features predict $C_2$ or $C_2^{\rm hyp}$ on held-out surfaces.
+\end{enumerate}
+For either experiment, vary spectral cutoff, window width, and numerical resolution; calibrate against the forward enumeration, including orientation and repetition factors. Compare errors in recovered multiplicity and count prediction against a size-only baseline. Use independent surfaces for training and testing, with repeated mesh resolutions treated as numerical replicates. Petri and Th\"ale study forward random length counts, not recovery of ribbon cycles from finitely many Laplace eigenvalues. We do not claim a literature-wide novelty theorem or a completed inverse reconstruction here. The current result is the exact forward count $C_2=C_2^{\rm hyp}=2$ and an experimental target for spectral inversion.
+
+\section{Reproduction and numerical safeguards}
+The example is designed to be reproduced in six checks:
+\begin{enumerate}
+\item Verify the $21$ dart pairings and the three cycles of $\tau\circ\sigma$.
+\item Compute $F=14$, $E=21$, $V=3$, hence $\chi=-4$ and $g=3$.
+\item Assemble P1 stiffness and mass matrices and reproduce the DtN value near $0.232$.
+\item Fill the three cusps, solve the Liouville equation, and verify area $\approx8\pi$.
+\item Solve the compact generalized eigenproblem and reproduce $\lambda_1\approx0.468$ with mesh convergence.
+\item Fit $N(\lambda)$ against $\lambda$ and recover a slope near $2$, hence genus $3$.
+\end{enumerate}
+With the archived v0.4.5 production package, from \texttt{brooks-makover/bm\_cusps}, the corresponding command is
+\begin{verbatim}
+python run_bm.py --n 7 --seed 12 --h 0.08 --L0 1.0 \
+    --T-ext 5.0 --neig 40 --W 8 --out genus3_n7_seed12.json
+\end{verbatim}
+
+Record the exact pairings, $(n,\mathrm{seed})$, code version or commit, dependencies, $h,L_0,T_{\rm ext},W$, solver tolerances and output JSON. A cached graph scan must use the same feature version and counting convention. The combinatorial table can be reproduced without FEM:
+\begin{verbatim}
+import numpy as np
+from bmsurf import BMSurface
+from bmgraph import cycle_and_length_features
+s = BMSurface.random(7, np.random.default_rng(12))
+assert sorted(s.k) == [4, 14, 24] and s.g == 3
+print(cycle_and_length_features(s, W=8))
+\end{verbatim}
+The older manuscript recorded independent reference checks for a hyperbolic disk (radial numerical reference), right-angled hexagon closure, pair-of-pants and genus-three area and zero modes, and the closed Bolza surface ($\lambda_1\approx3.83568$ versus reference $3.838887$). These are useful separate validation targets, not certified error bounds for this example. They are historical diagnostics, not rerun here. The older archive contained 15 files for 14 distinct surfaces, with only one surface at each of $n=64,128$; it is not an independent representative ensemble. Its figures, tables and older visualization are not imported as evidence for the present example. Future studies should separate unbiased sampling from targeted screening, retain only eligible native runs for scientific inference, and use the finest controlled resolution per surface unless extrapolation is explicitly justified.
+
+\section{Take-away}
+The worked example separates three facts that are easy to blur together.  First, the ribbon graph already determines the topology: cusp cycles plus Euler characteristic give genus $3$ exactly.  Second, compactification is a geometric operation, not merely the act of adding three points, and it can substantially change the low spectrum.  Third, the compact spectrum still remembers coarse geometry: Weyl's law hears the genus.  The exact forward enumeration identifies two mixed-turn double-edge cycles; whether finite spectral data can hear their multiplicity is the next experiment.
+
+\bibliographystyle{unsrt}
+\bibliography{main}
+\end{document}

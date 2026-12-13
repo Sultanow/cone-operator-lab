@@ -1,0 +1,72 @@
+\begin{thebibliography}{10}
+
+\bibitem{BrooksMakover2004}
+Robert Brooks and Eran Makover.
+\newblock Random construction of riemann surfaces.
+\newblock {\em Journal of Differential Geometry}, 68(1):121--157, 2004.
+
+\bibitem{Buser1992}
+Peter Buser.
+\newblock {\em Geometry and Spectra of Compact Riemann Surfaces}, volume 106 of
+  {\em Progress in Mathematics}.
+\newblock Birkh{\"a}user, Boston, 1992.
+
+\bibitem{Sheffield2022}
+Scott Sheffield.
+\newblock What is a random surface?
+\newblock In {\em Proceedings of the International Congress of Mathematicians
+  2022}, 2022.
+
+\bibitem{MirzakhaniZograf2015}
+Maryam Mirzakhani and Peter Zograf.
+\newblock Towards large genus asymptotics of intersection numbers on moduli
+  spaces of curves.
+\newblock {\em Geometric and Functional Analysis}, 2015.
+
+\bibitem{AnantharamanMonkFR2026}
+Nalini Anantharaman and Laura Monk.
+\newblock Friedman--ramanujan functions in random hyperbolic geometry and
+  application to spectral gaps i, 2026.
+\newblock arXiv:2304.02678v4.
+
+\bibitem{AnantharamanMonkTangles2025}
+Nalini Anantharaman and Laura Monk.
+\newblock A moebius inversion formula to discard tangled hyperbolic surfaces,
+  2025.
+\newblock arXiv:2401.01601v2.
+
+\bibitem{AnantharamanMonkSpectralGap2024}
+Nalini Anantharaman and Laura Monk.
+\newblock Spectral gap of random hyperbolic surfaces, 2024.
+\newblock arXiv:2403.12576v1.
+
+\bibitem{HideMagee2023}
+Will Hide and Michael Magee.
+\newblock Near optimal spectral gaps for hyperbolic surfaces.
+\newblock {\em Annals of Mathematics}, 198(2):791--824, 2023.
+
+\bibitem{Hide2024Effective}
+Will Hide.
+\newblock Effective lower bounds for spectra of random covers and random
+  unitary bundles, 2024.
+\newblock arXiv:2305.04584v2.
+
+\bibitem{ShenWu2025}
+Yang Shen and Yunhui Wu.
+\newblock Nearly optimal spectral gaps for random belyi surfaces, 2026.
+\newblock arXiv:2511.02517v3, 9 June 2026.
+
+\bibitem{AnantharamanPourLaScience2025}
+Nalini Anantharaman.
+\newblock L'art de faire vibrer les surfaces hyperboliques.
+\newblock {\em Pour la Science}, (575), September 2025.
+\newblock Expository article.
+
+\bibitem{BMCodeSnapshot}
+Eldar Sultanow.
+\newblock {cone-operator-lab}: {Brooks--Makover} computational implementation.
+\newblock \url{https://github.com/Sultanow/cone-operator-lab}, 2026.
+\newblock Subproject brooks-makover; snapshot
+  f133d5833080756c6c7be2bdf64e90db19b50f23, accessed 16 September 2026.
+
+\end{thebibliography}
