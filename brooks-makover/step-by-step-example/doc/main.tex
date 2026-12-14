@@ -4,6 +4,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \newcommand{\Sbar}{\overline S}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
 \title{\textbf{Hearing the Graph?}\\A Pencil-and-Paper Walk Through One Genus-3 Brooks--Makover Surface}
 
 \author{Eldar Sultanow\,\href{https://orcid.org/0000-0001-5257-2236}{\raisebox{-0.15ex}{\includegraphics[height=1.5ex]{orcid.png}}}\\}
@@ -314,6 +315,7 @@ $h$ & $\lambda_1(S)$ & $\lambda_1(\Sbar)$\\
 \centering
 \IfFileExists{figures/convergence.png}{\includegraphics[width=.72\textwidth]{figures/convergence.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/convergence.png}}}}}
 \caption{Refinement of the cusped and compact spectral problems.  Each sequence is internally stable; the two limits are not expected to coincide.}
+\label{fig:convergence}
 \end{figure}
 
 This is an important conceptual point.  Compactification is \emph{not} an isospectral operation.  The correct consistency questions are therefore not
@@ -877,6 +879,38 @@ The older manuscript recorded independent reference checks for a hyperbolic disk
 \paragraph{Additional proposed validation (not yet executed).}
 The certified spectrum computation and the inertia audit proposed in earlier drafts have been carried out (Sec.~6.7). The following steps for the compact surface remain open.
 For the compact scalar spectrum, save the first $N$ eigenvalues at each mesh width; evaluate both the Weyl slope and the small-time heat trace for nested spectral cutoffs and multiple fitting windows. Record $t_{\min}\lambda_{N-1}$, the fitted constant heat coefficient, the inferred real-valued genus, and the sensitivity to mesh and $N$. Compare to an independently computed $b_1=6$ from the compact cellular one-Hodge Laplacian. Across several independently generated surfaces of differing genus, keep the exact combinatorial genus hidden from scalar-spectrum estimators until evaluation. The Mizhaev polyhedron can serve as an out-of-class test after a verified intrinsic triangulation and cone-angle calculation; it should not be pooled with curvature-$-1$ surfaces under the hyperbolic area--genus formula. These are methodological requirements for a future benchmark, not additional results of the v0.4.5 run.
+
+\section{Data availability}
+All code and data behind this note are in the public repository \texttt{cone-operator-lab}, \url{https://github.com/Sultanow/cone-operator-lab}, folder \texttt{brooks-makover}. Table~\ref{tab:artifacts} lists the artifacts behind each result. Spectra are JSON files with the schema \texttt{bm-relative-dirichlet-v1}; they record mesh width, truncation depth, solver, residuals and hashes of the source files, and the SLEPc spectra also their inertia counts.
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Artifacts and repository locations. Paths are relative to \texttt{brooks-makover/bm\_cusps/}, except those beginning with \texttt{step-by-step-example/}, which are relative to \texttt{brooks-makover/}. Names without a folder lie in the folder of the preceding entry.}
+\label{tab:artifacts}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
+\toprule
+Result & Repository location\\
+\midrule
+Ribbon graph and multigraph picture (Fig.~\ref{fig:ribbon-graph}) & Script: \path|step-by-step-example/make_figures.py|\newline Figure: \path|step-by-step-example/ribbon_graph.png|\\\addlinespace[2pt]
+Three-dimensional cusp funnels (Fig.~\ref{fig:genus3-3d}) & Script: \path|step-by-step-example/vis3d/cusp_funnels/run_all.py|\newline Mesh: \path|genus3_cusp_funnels.obj|, \path|genus3_cusp_funnels.stl|\\\addlinespace[2pt]
+Fundamental domain in the Poincar\'e disk (Fig.~\ref{fig:fundamental-domain}) & Script: \path|step-by-step-example/fundamental_domain/fundamental_domain.py|\newline Figure: \path|step-by-step-example/fundamental_domain/genus3_fundamental_domain.pdf|\\\addlinespace[2pt]
+Refinement of the cusped and compact problems (Secs.~3--5, Fig.~\ref{fig:convergence}) & Script: \path|step-by-step-example/make_figures.py| (pilot values, see the numerical-status note)\newline Figure: \path|step-by-step-example/convergence.png|\\\addlinespace[2pt]
+Heat trace, Hodge check, polyhedral test, blind genus (Secs.~6.1a--6.1d) & Script: \path|inverse/limits/pencil_checks.py|\newline Spectra: \path|inverse/limits/compact_s12_h0.08_neig400.json|, \path|compact_s12_h0.06_neig400.json|\\\addlinespace[2pt]
+Ribbon-word enumeration and trace multiplicities (Sec.~6.2) & Script: \path|inverse/limits/ribbon.py|\\\addlinespace[2pt]
+Relative Selberg filter, trace~3, controls (Sec.~6.3, Fig.~\ref{fig:relative-decoder}) & Jobs: \path|inverse/slurm/relative.sbatch| with \path|pilot.tsv|\newline Spectra: \path|inverse/results/{target,reference,control0,control1}_h0*.json|\newline Decodes: \path|inverse/results/decode_h0*.json|, \path|ground_truth.json|\\\addlinespace[2pt]
+Five-length inversion (Sec.~6.3, Table~\ref{tab:multi-extrap}) & Jobs: \path|inverse/slurm/relative.sbatch| with \path|lengths.tsv|\newline Spectra: \path|inverse/cluster_results/n7_s*_h*_d*_N*.json| (16 files)\newline Evaluation: \path|inverse/evaluate_campaign.py|, \path|inverse/evaluate_lengths.py|\newline Tables: \path|inverse/campaign.csv|, \path|inverse/lengths_campaign.csv|\\\addlinespace[2pt]
+Sunada pair and ambiguity study (Sec.~6.4) & Scripts: \path|inverse/limits/gassmann_pair.py|, \path|inverse/limits/ambiguity_study.py|\newline Data: \path|inverse/limits/gassmann_pair.json|, \path|inverse/limits/ambiguity_n7.json|\\\addlinespace[2pt]
+Dual filters and P1 requirements (Sec.~6.5) & Scripts: \path|inverse/limits/chirp_model.py|, \path|real_test_meshes.py|, \path|requirements.py|\newline Data: \path|inverse/limits/real_test_meshes.json|, \path|inverse/limits/requirements.json|\\\addlinespace[2pt]
+P2 elements: tests, spectra, decoder (Sec.~6.6) & Code and tests: \path|p2/bmp2.py|, \path|p2/test_annulus.py|, \path|p2/test_rates.py| (\path|p2/rates_s12.json|)\newline Spectra: \path|p2/results/n7_s{12,5946}_P2_h{0.12,0.08}_d7.0.json|\newline Decoder and requirements: \path|p2/results/p2_decoder_test.json|, \path|inverse/limits/requirements_P2.json|\\\addlinespace[2pt]
+Certified spectra up to $r=40$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_calibration.sbatch| (tasks 1--8); solver \path|inverse/slepc_spectrum.py|\newline Spectra: \path|inverse/cluster_results_slepc/n7_s{12,5946}_{P1,P2}_h*_d7.0_slepc.json|\\\addlinespace[2pt]
+Depth test (Sec.~6.7) & Job: \path|inverse/slurm/slepc_calibration.sbatch| (tasks 9--12)\newline Spectra: \path|inverse/cluster_results_slepc/n7_s{12,5946}_P2_h0.04_d{5.5,8.5}_slepc.json|\\\addlinespace[2pt]
+Certified spectra up to $r=50$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_trace8.sbatch|\newline Spectra: \path|inverse/cluster_results_slepc/n7_s{12,5946}_P2_h{0.03,0.025}_d7.0_L2550_slepc.json|\\\addlinespace[2pt]
+Inertia audit of the ARPACK spectra (Sec.~6.7) & Job: \path|inverse/slurm/arpack_audit.sbatch|\newline Reports: \path|inverse/audit/*_audit.json| (16 files)\\\addlinespace[2pt]
+Calibration, depth and decoder tables (Sec.~6.7) & Script: \path|inverse/limits/slepc_eval.py|\newline Tables: \path|inverse/limits/slepc_eval/*.csv|, \path|slepc_eval.json|\\\addlinespace[2pt]
+Cluster environment (PETSc/SLEPc, MUMPS, Open MPI) & Setup: \path|inverse/slurm/setup_slepc_env.sh|\\\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Take-away}
 The worked example separates three facts that are easy to blur together.  First, the ribbon graph already determines the topology: cusp cycles plus Euler characteristic give genus $3$ exactly.  Second, compactification is a geometric operation, not merely the act of adding three points, and it can substantially change the low spectrum.  Third, the compact spectrum still remembers coarse geometry: Weyl's law hears the genus.  The exact forward enumeration identifies two mixed-turn double-edge cycles; the relative Dirichlet spectral filter independently estimates their number as $2.034185$ on the finest production mesh, with an unconstrained fixed-cutoff extrapolation of $1.997441$. All eight production comparisons round correctly. The extended multi-length campaign recovers all five rounded primitive multiplicities after mesh extrapolation in several filter settings, although trace $7$ remains sensitive to filter choice and cutoff. The ribbon graph itself cannot be heard in general: Sunada covers give non-isomorphic Brooks--Makover graphs with identical cusp widths and trace multiplicities. What the spectrum can deliver are trace-resolved cycle counts; for typical $n=7$ surfaces these single out the graph only from about trace $13$ on, well beyond the present spectral window. Second-order elements and certified spectra up to $r=50$ recover every primitive multiplicity up to trace $9$ from about $3.3\times10^5$ unknowns per surface. The measured error floor lies two orders of magnitude below the assumed one, and the decisive design choice turned out to be the filter support. This is a reference-based numerical reconstruction, not a certified inverse theorem. A separate extension would compare the leading Weyl genus estimator with a finite-spectrum heat-trace estimator and assess whether genus remains recoverable for piecewise-flat cone surfaces. On the example, the heat-trace constant confirms $g=3$ only with the area supplied, and the equilateral metric on the same graph shows that this constant is not topological.
