@@ -6,6 +6,7 @@ ENV=/home/esul01/envs/slepc
 conda create -y -p "$ENV" -c conda-forge python=3.12 "petsc=*=*real*" petsc4py slepc slepc4py \
       "mumps-mpi" openmpi numpy scipy
 conda activate "$ENV"
+export OMPI_MCA_pml=^ucx OMPI_MCA_osc=^ucx OMPI_MCA_btl=^uct   # UCX hangs on rci-head
 pip install triangle
 python - <<'PY'
 from petsc4py import PETSc

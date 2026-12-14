@@ -15,6 +15,8 @@ set -euo pipefail
 source /home/jupyter/anaconda3/etc/profile.d/conda.sh
 conda activate /home/esul01/envs/slepc
 export OMP_NUM_THREADS=1
+# conda Open MPI: UCX hangs on this cluster (netlink); single-node jobs use shared memory / TCP instead
+export OMPI_MCA_pml=^ucx OMPI_MCA_osc=^ucx OMPI_MCA_btl=^uct
 case "${SLURM_ARRAY_TASK_ID}" in
   1) SEED=12;   H=0.03; EL=P1 ;;
   2) SEED=5946; H=0.03; EL=P1 ;;
@@ -28,7 +30,7 @@ esac
 LAMMAX=1600.0
 OUTDIR=inverse/cluster_results_slepc
 mkdir -p "$OUTDIR"
-MUMPS_OPTS="-st_mat_mumps_icntl_13 1"
+MUMPS_OPTS="-st_mat_mumps_icntl_13 1 -st_mat_mumps_icntl_24 1"
 # 0) self-test against scipy eigsh (small mesh), stops the job if it fails
 mpiexec -n 4 python inverse/slepc_spectrum.py --selftest $MUMPS_OPTS
 # 1) certified spectrum by spectrum slicing (16 slices x 2 ranks)

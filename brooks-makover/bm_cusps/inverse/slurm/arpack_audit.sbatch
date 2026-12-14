@@ -12,6 +12,8 @@ set -euo pipefail
 source /home/jupyter/anaconda3/etc/profile.d/conda.sh
 conda activate /home/esul01/envs/slepc
 export OMP_NUM_THREADS=1
+# conda Open MPI: UCX hangs on this cluster (netlink); single-node jobs use shared memory / TCP instead
+export OMPI_MCA_pml=^ucx OMPI_MCA_osc=^ucx OMPI_MCA_btl=^uct
 mkdir -p inverse/audit
 for f in inverse/cluster_results/n7_s*_h*_d*_N*.json; do
   b=$(basename "$f" .json)

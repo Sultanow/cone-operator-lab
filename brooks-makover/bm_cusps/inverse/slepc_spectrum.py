@@ -16,7 +16,7 @@ Output schema bm-relative-dirichlet-v1 (+ certificate fields), readable by relat
 
 Run (example, 2 x 16 MPI ranks):
   mpiexec -n 32 python inverse/slepc_spectrum.py --seed 12 --h 0.03 --T-ext 7 --lam-max 1600 --partitions 16 \
-      --out inverse/cluster_results_slepc/n7_s12_P1_h0.03_d7.0_slepc.json -st_mat_mumps_icntl_13 1
+      --out inverse/cluster_results_slepc/n7_s12_P1_h0.03_d7.0_slepc.json -st_mat_mumps_icntl_13 1 -st_mat_mumps_icntl_24 1
 (-st_mat_mumps_icntl_13 1 makes MUMPS report the exact inertia in parallel inside the slicing; the
 script sets the same option itself for its own end-point inertia checks.)
 """
@@ -83,6 +83,7 @@ def inertia_count(Kp, Mp, sigma, comm):
     pc = ksp.getPC(); pc.setType('cholesky'); pc.setFactorSolverType('mumps')
     pc.setFactorSetUpSolverType(); F = pc.getFactorMatrix()
     F.setMumpsIcntl(13, 1)                     # exact inertia in parallel (no ScaLAPACK root)
+    F.setMumpsIcntl(24, 1)                     # null-pivot detection, required by MatGetInertia (PETSc >= 3.2x)
     ksp.setUp()
     nneg, nzero, npos = F.getInertia()
     ksp.destroy(); A.destroy()
