@@ -14,11 +14,12 @@ isoparametric P2 discretisation of p2/bmp2.py on the fixed domain), but
 
 Output schema bm-relative-dirichlet-v1 (+ certificate fields), readable by relative_decoder.py.
 
-Run (example, 2 x 16 MPI ranks):
-  mpiexec -n 32 python inverse/slepc_spectrum.py --seed 12 --h 0.03 --T-ext 7 --lam-max 1600 --partitions 16 \
+Run (example, 32 MPI ranks, one slicing partition per rank, i.e. sequential MUMPS factorisations):
+  mpiexec -n 32 python inverse/slepc_spectrum.py --seed 12 --h 0.03 --T-ext 7 --lam-max 1600 --partitions 32 \
       --out inverse/cluster_results_slepc/n7_s12_P1_h0.03_d7.0_slepc.json -st_mat_mumps_icntl_13 1 -st_mat_mumps_icntl_24 1
-(-st_mat_mumps_icntl_13 1 makes MUMPS report the exact inertia in parallel inside the slicing; the
-script sets the same option itself for its own end-point inertia checks.)
+The end-point certificate uses a sequential LDL^T on rank 0 (inertia_seq). A distributed MUMPS
+factorisation (ICNTL(13)=1, ICNTL(24)=1, PETSc 3.26) under-counted the inertia in the Dec 2026 audit,
+so slicing partitions should hold one rank each; the parallel count is still reported as a diagnostic.
 """
 from __future__ import annotations
 import argparse, hashlib, json, math, sys, time
@@ -74,22 +75,43 @@ def to_petsc(A, comm):
     return P
 
 
-def inertia_count(Kp, Mp, sigma, comm):
-    """nu(sigma) = number of eigenvalues of (K, M) below sigma, via MUMPS LDL^T of K - sigma M."""
+def _mumps_inertia(A, comm):
+    """(nneg, nzero) of a symmetric PETSc matrix A from a MUMPS LDL^T factorisation."""
     from petsc4py import PETSc
-    A = Kp.copy(); A.axpy(-sigma, Mp, structure=PETSc.Mat.Structure.DIFFERENT_NONZERO_PATTERN)
     A.setOption(PETSc.Mat.Option.SYMMETRIC, True)
     ksp = PETSc.KSP().create(comm=comm); ksp.setOperators(A); ksp.setType('preonly')
     pc = ksp.getPC(); pc.setType('cholesky'); pc.setFactorSolverType('mumps')
     pc.setFactorSetUpSolverType(); F = pc.getFactorMatrix()
-    F.setMumpsIcntl(13, 1)                     # exact inertia in parallel (no ScaLAPACK root)
+    F.setMumpsIcntl(13, 1)                     # no ScaLAPACK root (required by MatGetInertia in parallel)
     F.setMumpsIcntl(24, 1)                     # null-pivot detection, required by MatGetInertia (PETSc >= 3.2x)
     ksp.setUp()
     nneg, nzero, npos = F.getInertia()
-    ksp.destroy(); A.destroy()
+    ksp.destroy()
+    return int(nneg), int(nzero)
+
+
+def inertia_seq(K, M, sigma):
+    """nu(sigma) = number of eigenvalues of (K, M) below sigma, from a SEQUENTIAL MUMPS LDL^T of
+    K - sigma M on the calling rank. This is the certificate: the parallel MUMPS inertia
+    (inertia_par, 4 ranks) under-counted by 70-110 eigenvalues (8-12 %) at sigma ~ 250-320 in the
+    ARPACK audit of n7_s5946_h0.08_d5.5 (Dec 2026), while a sequential LDL^T reproduced the listed
+    counts exactly."""
+    from petsc4py import PETSc
+    A = (K - sigma * M).tocsr(); A.sort_indices()
+    P = PETSc.Mat().createAIJ(size=A.shape, comm=PETSc.COMM_SELF,
+                              csr=(A.indptr.astype(PETSc.IntType), A.indices.astype(PETSc.IntType), A.data))
+    nneg, nzero = _mumps_inertia(P, PETSc.COMM_SELF); P.destroy()
     if nzero:
         raise RuntimeError('singular shift sigma=%g; move the interval end slightly' % sigma)
-    return int(nneg)
+    return nneg
+
+
+def inertia_par(Kp, Mp, sigma, comm):
+    """Same count from a distributed MUMPS factorisation (kept only as a diagnostic, not trusted)."""
+    from petsc4py import PETSc
+    A = Kp.copy(); A.axpy(-sigma, Mp, structure=PETSc.Mat.Structure.DIFFERENT_NONZERO_PATTERN)
+    nneg, nzero = _mumps_inertia(A, comm); A.destroy()
+    return nneg, nzero
 
 
 def solve(K, M, lam_lo, lam_max, partitions, comm, tol):
@@ -112,21 +134,28 @@ def solve(K, M, lam_lo, lam_max, partitions, comm, tol):
     nconv = E.getConverged()
     vals = np.array(sorted(E.getEigenvalue(i).real for i in range(nconv)))
     errs = np.array([E.computeError(i, SLEPc.EPS.ErrorType.RELATIVE) for i in range(nconv)])
-    nu_lo = inertia_count(Kp, Mp, lam_lo, comm); nu_hi = inertia_count(Kp, Mp, lam_max, comm)
+    par = [inertia_par(Kp, Mp, s, comm)[0] for s in (lam_lo, lam_max)]       # diagnostic only
     E.destroy(); Kp.destroy(); Mp.destroy()
-    return vals, errs, nu_lo, nu_hi, t_solve
+    # certificate: sequential LDL^T on rank 0 (the only rank that reports)
+    nu = [inertia_seq(K, M, s) for s in (lam_lo, lam_max)] if comm.getRank() == 0 else [None, None]
+    return vals, errs, nu[0], nu[1], t_solve, par
 
 
 def audit(K, M, existing, points, comm):
-    """Inertia-only completeness check of an existing spectrum (no eigenvectors)."""
+    """Inertia-only completeness check of an existing spectrum (no eigenvectors):
+    sequential LDL^T on rank 0 (certificate) next to the distributed one (diagnostic)."""
     Kp, Mp = to_petsc(K, comm), to_petsc(M, comm)
     lam = np.sort(np.asarray(existing['eigenvalues']))
     rows = []
     for s in np.linspace(lam[0], lam[-1], points + 1)[1:]:
         # put the shift into a gap of the listed spectrum to avoid ambiguity at an eigenvalue
         i = np.searchsorted(lam, s); s = 0.5 * (lam[i - 1] + lam[min(i, len(lam) - 1)]) if 0 < i < len(lam) else s
-        nu = inertia_count(Kp, Mp, s, comm)
-        rows.append(dict(sigma=float(s), inertia=nu, listed=int(np.sum(lam < s)), missing=nu - int(np.sum(lam < s))))
+        par, _ = inertia_par(Kp, Mp, s, comm)
+        seq = inertia_seq(K, M, s) if comm.getRank() == 0 else None
+        listed = int(np.sum(lam < s))
+        rows.append(dict(sigma=float(s), inertia=seq, inertia_parallel=par, listed=listed,
+                         missing=None if seq is None else seq - listed))
+    Kp.destroy(); Mp.destroy()
     return rows
 
 
@@ -134,7 +163,9 @@ def selftest(comm):
     import scipy.sparse.linalg as sla
     K, M, meta = build_matrices(7, 12, 0.12, 1.0, 5.5)
     ref = np.sort(sla.eigsh(K, k=60, M=M, sigma=-0.02, which='LM', tol=1e-12)[0])
-    vals, errs, nu_lo, nu_hi, _ = solve(K, M, -0.01, 0.5 * (ref[49] + ref[50]), min(2, comm.getSize()), comm, 1e-12)
+    vals, errs, nu_lo, nu_hi, _, par = solve(K, M, -0.01, 0.5 * (ref[49] + ref[50]), comm.getSize(), comm, 1e-12)
+    if comm.getRank() != 0:
+        return True
     ok = len(vals) == 50 == nu_hi - nu_lo and np.allclose(vals, ref[:50], rtol=1e-9, atol=1e-11)
     print('selftest: %d eigenvalues, inertia %d, max |diff| %.2e -> %s'
           % (len(vals), nu_hi - nu_lo, np.abs(vals - ref[:len(vals)]).max() if len(vals) == 50 else float('nan'),
@@ -173,20 +204,22 @@ def main():
         rows = audit(K, M, ex, args.audit_points, comm)
         if rank == 0:
             for r in rows:
-                print('sigma=%10.4f inertia=%6d listed=%6d missing=%d' % (r['sigma'], r['inertia'], r['listed'], r['missing']))
+                print('sigma=%10.4f inertia=%6d listed=%6d missing=%d   (parallel MUMPS: %d)'
+                      % (r['sigma'], r['inertia'], r['listed'], r['missing'], r['inertia_parallel']))
             if args.out:
                 Path(args.out).write_text(json.dumps(dict(audit_of=args.audit, rows=rows), indent=1) + '\n')
         return
-    vals, errs, nu_lo, nu_hi, t_solve = solve(K, M, args.lam_lo, args.lam_max, args.partitions, comm, args.tol)
-    certified = (nu_hi - nu_lo == len(vals)) and bool(len(vals))
+    vals, errs, nu_lo, nu_hi, t_solve, par = solve(K, M, args.lam_lo, args.lam_max, args.partitions, comm, args.tol)
     if rank == 0:
+        certified = (nu_hi - nu_lo == len(vals)) and bool(len(vals))
         import scipy, petsc4py, slepc4py
         out = dict(schema='bm-relative-dirichlet-v1', n=args.n, seed=args.seed, h=args.h, L0=args.L0, T_ext=args.T_ext,
                    mesher='triangle', boundary='Dirichlet', area_complete=2 * args.n * math.pi, **meta,
                    n_eigenvalues=int(len(vals)), eigenvalues=vals.tolist(),
                    max_relative_residual=float(errs.max()) if len(errs) else None,
                    interval=[args.lam_lo, args.lam_max], inertia=[nu_lo, nu_hi], certified=certified,
-                   certificate='Sylvester inertia (MUMPS LDL^T) at both interval ends; discrete problem only',
+                   inertia_parallel_diagnostic=par,
+                   certificate='Sylvester inertia (sequential MUMPS LDL^T) at both interval ends; discrete problem only',
                    seconds=time.monotonic() - t0, seconds_solve=t_solve,
                    solver='slepc_krylovschur_slicing_mumps', partitions=args.partitions, mpi_size=comm.getSize(),
                    source_hashes={p: hashlib.sha256((HERE.parent / p).read_bytes()).hexdigest()
@@ -195,9 +228,9 @@ def main():
                    petsc4py_version=petsc4py.__version__, slepc4py_version=slepc4py.__version__)
         path = Path(args.out); path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=2) + '\n'); tmp.replace(path)
-        print('done: %d eigenvalues in [%g, %g], inertia %d -> certified=%s, max residual %.2e, %.0f s'
-              % (len(vals), args.lam_lo, args.lam_max, nu_hi - nu_lo, certified, out['max_relative_residual'] or -1,
-                 out['seconds']), flush=True)
+        print('done: %d eigenvalues in [%g, %g], inertia %d (parallel MUMPS: %d) -> certified=%s, max residual %.2e, %.0f s'
+              % (len(vals), args.lam_lo, args.lam_max, nu_hi - nu_lo, par[1] - par[0], certified,
+                 out['max_relative_residual'] or -1, out['seconds']), flush=True)
 
 
 if __name__ == '__main__':

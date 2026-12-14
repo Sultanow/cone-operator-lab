@@ -9,7 +9,7 @@
 #SBATCH --ntasks=32
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=160G
-#SBATCH --time=12:00:00
+#SBATCH --time=02:00:00
 #SBATCH --output=/home/esul01/data/outputs/logs/bm-slepc-%A_%a.out
 set -euo pipefail
 source /home/jupyter/anaconda3/etc/profile.d/conda.sh
@@ -33,6 +33,6 @@ mkdir -p "$OUTDIR"
 MUMPS_OPTS="-st_mat_mumps_icntl_13 1 -st_mat_mumps_icntl_24 1"
 # 0) self-test against scipy eigsh (small mesh), stops the job if it fails
 mpiexec -n 4 python inverse/slepc_spectrum.py --selftest $MUMPS_OPTS
-# 1) certified spectrum by spectrum slicing (16 slices x 2 ranks)
-mpiexec -n 32 python inverse/slepc_spectrum.py --element $EL --seed $SEED --h $H --T-ext 7 --lam-max $LAMMAX --partitions 16 \
+# 1) certified spectrum by spectrum slicing (32 slices x 1 rank: sequential MUMPS per slice, exact inertia)
+mpiexec -n 32 python inverse/slepc_spectrum.py --element $EL --seed $SEED --h $H --T-ext 7 --lam-max $LAMMAX --partitions 32 \
      --out "$OUTDIR/n7_s${SEED}_${EL}_h${H}_d7.0_slepc.json" $MUMPS_OPTS -eps_krylovschur_nev 300 -log_view :"$OUTDIR/n7_s${SEED}_${EL}_h${H}.logview"
