@@ -1,4 +1,4 @@
-"""Sec. 6.1e: Hodge, heat trace, equilateral cone metric and blind-genus comparison for n = 7, seed 12.
+"""Worked examples of Secs. 6.1a-6.1d: heat trace, Hodge, equilateral cone metric, blind genus (n = 7, seed 12).
 
 Needs the compact spectra with 400 eigenvalues (created on first run with run_bm.py, ~30 s):
     python inverse/limits/pencil_checks.py        (from bm_cusps/)

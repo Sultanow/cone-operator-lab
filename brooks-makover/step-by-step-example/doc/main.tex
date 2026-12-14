@@ -363,58 +363,13 @@ the hyperbolic case of the general two-dimensional coefficient \cite[Sec.~4.1, E
 \]
 For $g=3$ the prediction is $c_0=-2/3$, whereas $A=8\pi$ and the leading coefficient is $A/(4\pi)=2$. In contrast to the genus estimate in Sec.~6.1, the constant term provides a curvature/topology cross-check rather than merely converting area to genus under the assumption $K=-1$.
 
-Section~6.1e applies this to the example. A finite list of $N$ eigenvalues gives only $H_N(t)=\sum_{j=0}^{N-1}e^{-t\lambda_j}$, and the omitted nonnegative tail $R_N(t)=H(t)-H_N(t)$ becomes important as $t\downarrow0$. A direct fit of $H_N(t)-A/(4\pi t)$ at arbitrarily small $t$ is therefore biased. In a follow-up computation we propose to (i) increase $N$ at several fixed mesh resolutions, (ii) check the estimated coefficient against the heat trace of a known reference surface, and (iii) vary both the fitting window and the dimensionless cutoff
+A finite list of $N$ eigenvalues gives only $H_N(t)=\sum_{j=0}^{N-1}e^{-t\lambda_j}$, and the omitted nonnegative tail $R_N(t)=H(t)-H_N(t)$ becomes important as $t\downarrow0$. A direct fit of $H_N(t)-A/(4\pi t)$ at arbitrarily small $t$ is therefore biased. In general one should (i) increase $N$ at several fixed mesh resolutions, (ii) check the estimated coefficient against the heat trace of a known reference surface, and (iii) vary both the fitting window and the dimensionless cutoff
 \[
  f=t_{\min}\lambda_{N-1}.
 \]
 One should report $\widehat c_0(N,h,t_{\min},t_{\max})$ with its dependence on these parameters, rather than a single rounded genus. A fitted $\widehat g=1-3\widehat c_0$ becomes evidence for integer $g$ only once discretization error, spectral-tail effects and fitting-window sensitivity are controlled. In particular, mesh refinement alone does not control the missing high-frequency spectrum.
 
-\subsection*{6.1b Hodge--Laplacian: an exact topological cross-check}
-A complementary, but conceptually different, test uses the Laplacian on \emph{one-forms}. For any connected, closed, orientable genus-$g$ surface, Hodge theory gives \cite[Secs.~2, 7]{ArnoldFalkWinther2006}
-\[
- \dim\ker\Delta_1=b_1=2g.
-\]
-The present compactification therefore has six harmonic one-forms. At the purely combinatorial level this can be checked without a geometric FEM solve. Given an oriented cellular decomposition, let $B_1:C_1\to C_0$ and $B_2:C_2\to C_1$ be its edge--vertex and face--edge boundary matrices, with $B_1B_2=0$. The unweighted discrete one-Hodge Laplacian
-\[
- L_1=B_1^{\mathsf T}B_1+B_2B_2^{\mathsf T}
-\]
-has $\dim\ker L_1=b_1=6$. Replacing the identity inner products by compatible discrete-Hodge or finite-element mass matrices preserves the cohomological nullity under the usual nondegeneracy assumptions.
-
-This gives a useful independent implementation check on the compactified mesh. It does \emph{not}, however, constitute blind recovery of the genus from the \emph{scalar} eigenvalues: the cell incidence matrices already encode topology. Accordingly, the scalar Weyl and heat-trace experiments should be evaluated separately from this exact Hodge validation.
-
-\subsection*{6.1c Beyond hyperbolic surfaces: a genus-3 polyhedral test}
-The genus estimator $g=1+A/(4\pi)$ depends crucially on the closed curvature-$-1$ metric. A sharper test of the extent to which genus can be heard is to change the geometric class. Mizhaev's integer realization of an equivelar octahedron of genus three provides a concrete candidate: it is a closed orientable piecewise-Euclidean polyhedral surface with $24$ vertices, $36$ edges and eight nonagonal faces \cite{Mizhaev2026}. Its intrinsic Laplace--Beltrami operator, not the $24\times24$ graph Laplacian of its one-skeleton, is the appropriate scalar operator for comparison.
-
-The local geometry now contains Euclidean cone points. If $\alpha_v$ is the total intrinsic face angle around vertex $v$, the small-time heat trace for a closed piecewise-flat surface with isolated conical vertices has the form
-\[
- H_{\rm poly}(t)=\frac{A_{\rm poly}}{4\pi t}
- +\sum_v\frac{4\pi^2-\alpha_v^2}{24\pi\alpha_v}+o(1),
- \qquad t\downarrow0,
-\]
-with the Friedrichs Laplacian (at conical points the self-adjoint extension must be specified, \cite[p.~14, Sec.~3.1]{Borthwick2012Hyperbolic}); see \cite{Cheeger1983}; for the explicit two-dimensional coefficient, see \cite[Theorem~1, Eq.~(13), preprint p.~9]{Kokotov2009}. Gauss--Bonnet determines $\sum_v(2\pi-\alpha_v)=2\pi\chi$, but the displayed constant is \emph{nonlinear} in the angles. Hence it cannot in general be replaced by $\chi/6$, and the unknown genus cannot be inferred from this one scalar coefficient without supplementary geometric information or assumptions. A successful fit of the cone coefficient must not be reported as a genus determination by itself.
-
-A controlled extension would triangulate the eight prescribed planar polygonal faces while preserving their edge identifications, refine the intrinsic surface mesh, compute converged scalar eigenvalues, and compare the fitted heat constant to the independent cone-angle prediction. The exact cellular Hodge nullity provides a separate $b_1=6$ check. Finally, one can ask whether a classifier trained on finite scalar spectra of \emph{multiple} smooth and polyhedral surfaces can infer genus without being supplied the face incidence structure, area, curvature normalization or cone angles. No polyhedral spectral values or classification accuracies are claimed in this note; the proposed comparison tests a genuinely different inverse setting.
-
-\subsection*{6.1d What would count as a blind genus reconstruction?}
-For a meaningful validation, one must distinguish numerical consistency from predictive performance. The known genus, Euler characteristic, ribbon permutation and computed hyperbolic area can be used to \emph{score} a prediction but must not be handed to the inverse estimator when claimed to be blind. The scalar spectrum may reveal area asymptotically; using the exact area computed from $g$ as a fitted input would instead introduce information leakage. Moreover, a single $g=3$ surface is a worked example, not a population-level accuracy result.
-
-A proposed benchmark should use independent randomly generated surfaces at several genera $g\ge2$ (and nonhyperbolic metrics for $g=0,1$), hold out entire surfaces rather than only mesh refinements, and report (a) raw continuous genus estimates, (b) integer classification and error rates, (c) sensitivity to the number $N$ of eigenvalues, (d) discretization and spectral-tail diagnostics, and (e) comparisons with area-only and simple spectral baselines. When the hyperbolic $K=-1$ assumption is imposed, report this explicitly: the leading Weyl slope then identifies the genus via Gauss--Bonnet, whereas any proposed metric-independent estimator faces a substantially harder inverse problem.
-
-\subsection*{6.1e The four checks on the worked example, by hand}
-\label{sec:pencil-checks}
-Sections~6.1a--6.1d state the checks in general. For $n=7$, seed~$12$, each reduces to a few lines.
-
-\paragraph{Hodge.} Filling the three cusps turns the ideal triangulation into a cell decomposition of $\Sbar$ with $V=3$, $E=21$, $F=14$. Orient each edge along its dart $a<\tau(a)$ and each face by the ribbon order. Every edge lies in exactly two faces, with opposite orientations. The sum of all faces therefore spans $\ker B_2$, so $\operatorname{rank}B_2=F-1=13$; the one-skeleton is connected, so $\operatorname{rank}B_1=V-1=2$. Hence
-\[
- \dim\ker L_1=E-\operatorname{rank}B_1-\operatorname{rank}B_2=21-2-13=6=2g,
-\]
-which the code confirms from the $21$ dart pairs (with $B_1B_2=0$). On the smooth surface, the Hodge decomposition \cite[Secs.~2, 7]{ArnoldFalkWinther2006} splits non-harmonic one-forms into exact and coexact parts. The maps $d$ and $\star d$ carry each eigenfunction with $\lambda_j>0$ to a one-form with the same eigenvalue. Hence $\operatorname{Spec}\Delta_1=\{0^{(6)},0.468^{(2)},1.599^{(2)},2.248^{(2)},\dots\}$. With $S(t)=\sum_{j\geq1}e^{-t\lambda_j}$ the heat traces of functions, one-forms and two-forms satisfy
-\[
- H_0-H_1+H_2=(1+S)-(6+2S)+(1+S)=-4=\chi(\Sbar)\quad\text{for every }t.
-\]
-A one-form discretization of $\Sbar$ must reproduce both identities.
-
-\paragraph{Heat trace.} We expand the identity term of the heat-kernel trace formula \cite[p.~109, Eq.~(193)]{Marklof2012}, using $\int_0^\infty x\,dx/(e^{2\pi x}+1)=1/48$ and $\int_0^\infty x^3dx/(e^{2\pi x}+1)=7/1920$. For $A=8\pi$ this gives
+\paragraph{Worked example.} We expand the identity term of the heat-kernel trace formula \cite[p.~109, Eq.~(193)]{Marklof2012}, using $\int_0^\infty x\,dx/(e^{2\pi x}+1)=1/48$ and $\int_0^\infty x^3dx/(e^{2\pi x}+1)=7/1920$. For $A=8\pi$ this gives
 \[
  H(t)=\frac2t-\frac23+\frac{2t}{15}+O(t^2)+G(t),
 \]
@@ -440,13 +395,54 @@ $t$ & $D$, $h=0.08$ & $D$, $h=0.06$ & Richardson & $-\tfrac23+\tfrac{2t}{15}$ & 
 \end{center}
 In the window $t\approx0.10$--$0.15$ the extrapolated constant reproduces $\chi/6=-2/3$ to within $0.02$. If $a$ is fitted as well, the same spectra give $g$ between $2.1$ and $4.1$, depending on the window and on whether a $1/t^2$ term is included. In the only usable window, $a/t$ and the constant are nearly collinear. A blind heat-trace genus therefore needs more accurate eigenvalues, not more of them.
 
-\paragraph{A polyhedral metric on the same graph.} Glue the $14$ triangles as equilateral Euclidean triangles of side~$1$ instead of ideal ones. The surface becomes flat with three cone points of angles $k\pi/3$, namely $8\pi$, $14\pi/3$ and $4\pi/3$. Gauss--Bonnet holds: $\sum_v(2\pi-\alpha_v)=-6\pi-\tfrac83\pi+\tfrac23\pi=-8\pi=2\pi\chi$. The cone formula of Sec.~6.1c gives the constant
+\subsection*{6.1b Hodge--Laplacian: an exact topological cross-check}
+A complementary, but conceptually different, test uses the Laplacian on \emph{one-forms}. For any connected, closed, orientable genus-$g$ surface, Hodge theory gives \cite[Secs.~2, 7]{ArnoldFalkWinther2006}
+\[
+ \dim\ker\Delta_1=b_1=2g.
+\]
+The present compactification therefore has six harmonic one-forms. At the purely combinatorial level this can be checked without a geometric FEM solve. Given an oriented cellular decomposition, let $B_1:C_1\to C_0$ and $B_2:C_2\to C_1$ be its edge--vertex and face--edge boundary matrices, with $B_1B_2=0$. The unweighted discrete one-Hodge Laplacian
+\[
+ L_1=B_1^{\mathsf T}B_1+B_2B_2^{\mathsf T}
+\]
+has $\dim\ker L_1=b_1=6$. Replacing the identity inner products by compatible discrete-Hodge or finite-element mass matrices preserves the cohomological nullity under the usual nondegeneracy assumptions.
+
+\paragraph{Worked example.} Filling the three cusps turns the ideal triangulation into a cell decomposition of $\Sbar$ with $V=3$, $E=21$, $F=14$. Orient each edge along its dart $a<\tau(a)$ and each face by the ribbon order. Every edge lies in exactly two faces, with opposite orientations. The sum of all faces therefore spans $\ker B_2$, so $\operatorname{rank}B_2=F-1=13$; the one-skeleton is connected, so $\operatorname{rank}B_1=V-1=2$. Hence
+\[
+ \dim\ker L_1=E-\operatorname{rank}B_1-\operatorname{rank}B_2=21-2-13=6=2g,
+\]
+which the code confirms from the $21$ dart pairs (with $B_1B_2=0$). On the smooth surface, the Hodge decomposition splits non-harmonic one-forms into exact and coexact parts. The maps $d$ and $\star d$ carry each eigenfunction with $\lambda_j>0$ to a one-form with the same eigenvalue. Hence $\operatorname{Spec}\Delta_1=\{0^{(6)},0.468^{(2)},1.599^{(2)},2.248^{(2)},\dots\}$. With $S(t)=\sum_{j\geq1}e^{-t\lambda_j}$ the heat traces of functions, one-forms and two-forms satisfy
+\[
+ H_0-H_1+H_2=(1+S)-(6+2S)+(1+S)=-4=\chi(\Sbar)\quad\text{for every }t.
+\]
+A one-form discretization of $\Sbar$ must reproduce both identities.
+
+This gives a useful independent implementation check on the compactified mesh. It does \emph{not}, however, constitute blind recovery of the genus from the \emph{scalar} eigenvalues: the cell incidence matrices already encode topology. Accordingly, the scalar Weyl and heat-trace experiments should be evaluated separately from this exact Hodge validation.
+
+\subsection*{6.1c Beyond hyperbolic surfaces: a genus-3 polyhedral test}
+The genus estimator $g=1+A/(4\pi)$ depends crucially on the closed curvature-$-1$ metric. A sharper test of the extent to which genus can be heard is to change the geometric class. Mizhaev's integer realization of an equivelar octahedron of genus three provides a concrete candidate: it is a closed orientable piecewise-Euclidean polyhedral surface with $24$ vertices, $36$ edges and eight nonagonal faces \cite{Mizhaev2026}. Its intrinsic Laplace--Beltrami operator, not the $24\times24$ graph Laplacian of its one-skeleton, is the appropriate scalar operator for comparison.
+
+The local geometry now contains Euclidean cone points. If $\alpha_v$ is the total intrinsic face angle around vertex $v$, the small-time heat trace for a closed piecewise-flat surface with isolated conical vertices has the form
+\[
+ H_{\rm poly}(t)=\frac{A_{\rm poly}}{4\pi t}
+ +\sum_v\frac{4\pi^2-\alpha_v^2}{24\pi\alpha_v}+o(1),
+ \qquad t\downarrow0,
+\]
+with the Friedrichs Laplacian (at conical points the self-adjoint extension must be specified, \cite[p.~14, Sec.~3.1]{Borthwick2012Hyperbolic}); see \cite{Cheeger1983}; for the explicit two-dimensional coefficient, see \cite[Theorem~1, Eq.~(13), preprint p.~9]{Kokotov2009}. Gauss--Bonnet determines $\sum_v(2\pi-\alpha_v)=2\pi\chi$, but the displayed constant is \emph{nonlinear} in the angles. Hence it cannot in general be replaced by $\chi/6$, and the unknown genus cannot be inferred from this one scalar coefficient without supplementary geometric information or assumptions. A successful fit of the cone coefficient must not be reported as a genus determination by itself.
+
+\paragraph{Worked example: a polyhedral metric on the same graph.} Glue the $14$ triangles as equilateral Euclidean triangles of side~$1$ instead of ideal ones. The surface becomes flat with three cone points of angles $k\pi/3$, namely $8\pi$, $14\pi/3$ and $4\pi/3$. Gauss--Bonnet holds: $\sum_v(2\pi-\alpha_v)=-6\pi-\tfrac83\pi+\tfrac23\pi=-8\pi=2\pi\chi$. The cone formula above gives the constant
 \[
  c_0^{\rm poly}=-\frac5{16}-\frac{10}{63}+\frac5{72}=-\frac{45}{112}\approx-0.402\neq-\frac23 .
 \]
-The smooth-surface rule $g=1-3c_0$ would therefore return $247/112\approx2.21$ and round to the wrong genus $2$. The Weyl coefficient $A/(4\pi)=14\sqrt3/(16\pi)\approx0.482$ no longer encodes the genus at all. Both failures are predicted in Sec.~6.1c. With the cone angles (here $k\pi/3$, read off the ribbon graph) the constant becomes exact, but then the genus has been supplied.
+The smooth-surface rule $g=1-3c_0$ would therefore return $247/112\approx2.21$ and round to the wrong genus $2$. The Weyl coefficient $A/(4\pi)=14\sqrt3/(16\pi)\approx0.482$ no longer encodes the genus at all. Both failures are exactly those predicted above. With the cone angles (here $k\pi/3$, read off the ribbon graph) the constant becomes exact, but then the genus has been supplied.
 
-\paragraph{Blind genus.} For our example the estimators compare as follows:
+A controlled extension would triangulate the eight prescribed planar polygonal faces while preserving their edge identifications, refine the intrinsic surface mesh, compute converged scalar eigenvalues, and compare the fitted heat constant to the independent cone-angle prediction. The exact cellular Hodge nullity provides a separate $b_1=6$ check. Finally, one can ask whether a classifier trained on finite scalar spectra of \emph{multiple} smooth and polyhedral surfaces can infer genus without being supplied the face incidence structure, area, curvature normalization or cone angles. No polyhedral spectral values or classification accuracies are claimed in this note; the proposed comparison tests a genuinely different inverse setting.
+
+\subsection*{6.1d What would count as a blind genus reconstruction?}
+For a meaningful validation, one must distinguish numerical consistency from predictive performance. The known genus, Euler characteristic, ribbon permutation and computed hyperbolic area can be used to \emph{score} a prediction but must not be handed to the inverse estimator when claimed to be blind. The scalar spectrum may reveal area asymptotically; using the exact area computed from $g$ as a fitted input would instead introduce information leakage. Moreover, a single $g=3$ surface is a worked example, not a population-level accuracy result.
+
+A proposed benchmark should use independent randomly generated surfaces at several genera $g\ge2$ (and nonhyperbolic metrics for $g=0,1$), hold out entire surfaces rather than only mesh refinements, and report (a) raw continuous genus estimates, (b) integer classification and error rates, (c) sensitivity to the number $N$ of eigenvalues, (d) discretization and spectral-tail diagnostics, and (e) comparisons with area-only and simple spectral baselines. When the hyperbolic $K=-1$ assumption is imposed, report this explicitly: the leading Weyl slope then identifies the genus via Gauss--Bonnet, whereas any proposed metric-independent estimator faces a substantially harder inverse problem.
+
+\paragraph{Worked example.} For our example the estimators of Secs.~6.1--6.1c compare as follows:
 \begin{center}
 \small
 \begin{tabular}{lll}
@@ -461,7 +457,7 @@ Heat constant, equilateral metric & none & $g\approx2.21$, wrong\\
 \bottomrule
 \end{tabular}
 \end{center}
-Only the two estimators with extra geometric input recover $g=3$ on these meshes, so neither is blind in the sense of Sec.~6.1d.
+Only the two estimators with extra geometric input recover $g=3$ on these meshes, so neither is blind in the sense above.
 
 \subsection*{6.2 From ribbon cycles to primitive geodesics: an exact forward check}
 For closed hyperbolic surfaces, Huber's theorem identifies the full Laplace spectrum with the unmarked length spectrum, including multiplicities \cite[p.~29, Cor.~6.2]{Borthwick2012Hyperbolic}. For the original \emph{cusped} Brooks--Makover surface $S$, the ribbon coding has a particularly simple form \cite[Sec.~2, preprint p.~10]{BrooksMakover2004}; see also Petri and Th\"ale \cite[preprint pp.~2--3, Sec.~2.3, p.~8]{PetriThale2017} for word equivalences and short-length statistics. These statements concern different metrics: the word formula is exact on $S$, not automatically on $\overline S$.
@@ -810,7 +806,7 @@ python inverse/limits/ambiguity_study.py 40000 50
 python inverse/limits/chirp_model.py       # P1 bias model vs. trace-3 data
 python inverse/limits/real_test_meshes.py  # dual filters on the deep pairs
 python inverse/limits/requirements.py      # single-mesh P1 requirements
-python inverse/limits/pencil_checks.py     # Sec. 6.1e (Hodge, heat, cones)
+python inverse/limits/pencil_checks.py     # worked examples of Secs. 6.1a-6.1d
 python p2/test_annulus.py                  # P2: exact cusp-annulus test
 python p2/test_rates.py                    # P2 vs P1 convergence by index (~20 min)
 python p2/p2_spectrum.py --seed 12 --h 0.08 --T-ext 7 --lam-max 650 \
