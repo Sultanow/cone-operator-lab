@@ -16,10 +16,12 @@ Output schema bm-relative-dirichlet-v1 (+ certificate fields), readable by relat
 
 Run (example, 32 MPI ranks, one slicing partition per rank, i.e. sequential MUMPS factorisations):
   mpiexec -n 32 python inverse/slepc_spectrum.py --seed 12 --h 0.03 --T-ext 7 --lam-max 1600 --partitions 32 \
-      --out inverse/cluster_results_slepc/n7_s12_P1_h0.03_d7.0_slepc.json -st_mat_mumps_icntl_13 1 -st_mat_mumps_icntl_24 1
+      --out inverse/cluster_results_slepc/n7_s12_P1_h0.03_d7.0_slepc.json
 The end-point certificate uses a sequential LDL^T on rank 0 (inertia_seq). A distributed MUMPS
 factorisation (ICNTL(13)=1, ICNTL(24)=1, PETSc 3.26) under-counted the inertia in the Dec 2026 audit,
 so slicing partitions should hold one rank each; the parallel count is still reported as a diagnostic.
+The slicing itself runs with -eps_krylovschur_detect_zeros and MUMPS ICNTL(13)=ICNTL(24)=1,
+CNTL(3)=1e-12 (set by the script unless given on the command line).
 """
 from __future__ import annotations
 import argparse, hashlib, json, math, sys, time
@@ -129,7 +131,15 @@ def solve(K, M, lam_lo, lam_max, partitions, comm, tol):
     ksp = st.getKSP(); ksp.setType('preonly')
     pc = ksp.getPC(); pc.setType('cholesky'); pc.setFactorSolverType('mumps')
     E.setKrylovSchurPartitions(partitions)
-    E.setFromOptions()                         # -mat_mumps_icntl_13 1 etc. from the command line
+    # SLEPc's own recipe for robust slicing with MUMPS (src/eps/tutorials/ex25.c): zero detection, i.e.
+    # a shift that hits an eigenvalue is recognised and moved, plus exact MUMPS inertia and null-pivot
+    # detection with an explicit tolerance. Without it, P2 runs on h = 0.06 hung or crashed (Dec 2026).
+    opts = PETSc.Options()
+    for key, val in (('eps_krylovschur_detect_zeros', 'true'), ('mat_mumps_icntl_13', '1'),
+                     ('mat_mumps_icntl_24', '1'), ('mat_mumps_cntl_3', '1e-12')):
+        if not opts.hasName(key):              # command line wins
+            opts.setValue(key, val)
+    E.setFromOptions()
     t0 = time.monotonic(); E.solve(); t_solve = time.monotonic() - t0
     nconv = E.getConverged()
     vals = np.array(sorted(E.getEigenvalue(i).real for i in range(nconv)))

@@ -30,7 +30,7 @@ esac
 LAMMAX=1600.0
 OUTDIR=inverse/cluster_results_slepc
 mkdir -p "$OUTDIR"
-MUMPS_OPTS="-st_mat_mumps_icntl_13 1 -st_mat_mumps_icntl_24 1"
+MUMPS_OPTS=""   # the script sets -eps_krylovschur_detect_zeros and -mat_mumps_icntl_13/24, -mat_mumps_cntl_3 itself
 # 0) self-test against scipy eigsh (small mesh), stops the job if it fails
 mpiexec -n 4 python inverse/slepc_spectrum.py --selftest $MUMPS_OPTS
 # 1) certified spectrum by spectrum slicing (32 slices x 1 rank: sequential MUMPS per slice, exact inertia)
