@@ -1,0 +1,145 @@
+{
+ "audit_of": "inverse/cluster_results/n7_s12_h0.04_d7.0_N4000.json",
+ "rows": [
+  {
+   "sigma": 64.52341604417441,
+   "inertia": 261,
+   "inertia_parallel": 261,
+   "listed": 261,
+   "missing": 0
+  },
+  {
+   "sigma": 129.08002744844137,
+   "inertia": 493,
+   "inertia_parallel": 493,
+   "listed": 493,
+   "missing": 0
+  },
+  {
+   "sigma": 193.34555460487684,
+   "inertia": 718,
+   "inertia_parallel": 718,
+   "listed": 718,
+   "missing": 0
+  },
+  {
+   "sigma": 257.84419825961356,
+   "inertia": 936,
+   "inertia_parallel": 936,
+   "listed": 936,
+   "missing": 0
+  },
+  {
+   "sigma": 322.34857028608167,
+   "inertia": 1153,
+   "inertia_parallel": 1153,
+   "listed": 1153,
+   "missing": 0
+  },
+  {
+   "sigma": 386.97410686999075,
+   "inertia": 1361,
+   "inertia_parallel": 1361,
+   "listed": 1361,
+   "missing": 0
+  },
+  {
+   "sigma": 451.49585000869615,
+   "inertia": 1570,
+   "inertia_parallel": 1570,
+   "listed": 1570,
+   "missing": 0
+  },
+  {
+   "sigma": 516.0270201041144,
+   "inertia": 1770,
+   "inertia_parallel": 1770,
+   "listed": 1770,
+   "missing": 0
+  },
+  {
+   "sigma": 580.1392942861073,
+   "inertia": 1971,
+   "inertia_parallel": 1971,
+   "listed": 1971,
+   "missing": 0
+  },
+  {
+   "sigma": 644.4785455205545,
+   "inertia": 2166,
+   "inertia_parallel": 2166,
+   "listed": 2166,
+   "missing": 0
+  },
+  {
+   "sigma": 709.2739822738203,
+   "inertia": 2362,
+   "inertia_parallel": 2362,
+   "listed": 2362,
+   "missing": 0
+  },
+  {
+   "sigma": 773.687029710648,
+   "inertia": 2557,
+   "inertia_parallel": 2557,
+   "listed": 2557,
+   "missing": 0
+  },
+  {
+   "sigma": 838.0900657734569,
+   "inertia": 2742,
+   "inertia_parallel": 2742,
+   "listed": 2742,
+   "missing": 0
+  },
+  {
+   "sigma": 902.4329444721433,
+   "inertia": 2927,
+   "inertia_parallel": 2927,
+   "listed": 2927,
+   "missing": 0
+  },
+  {
+   "sigma": 967.0132120998269,
+   "inertia": 3113,
+   "inertia_parallel": 3113,
+   "listed": 3113,
+   "missing": 0
+  },
+  {
+   "sigma": 1031.4373547755813,
+   "inertia": 3295,
+   "inertia_parallel": 3295,
+   "listed": 3295,
+   "missing": 0
+  },
+  {
+   "sigma": 1095.8689958070456,
+   "inertia": 3472,
+   "inertia_parallel": 3472,
+   "listed": 3472,
+   "missing": 0
+  },
+  {
+   "sigma": 1160.6014936843571,
+   "inertia": 3648,
+   "inertia_parallel": 3648,
+   "listed": 3648,
+   "missing": 0
+  },
+  {
+   "sigma": 1224.948125820319,
+   "inertia": 3826,
+   "inertia_parallel": 3826,
+   "listed": 3826,
+   "missing": 0
+  },
+  {
+   "sigma": 1289.297924252045,
+   "inertia": 3999,
+   "inertia_parallel": 3999,
+   "listed": 3999,
+   "missing": 0
+  }
+ ]
+}
