@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Certified-complete Dirichlet spectra of deeply truncated BM surfaces with SLEPc spectrum slicing.
 
-Same mesh and matrices as inverse/dirichlet_spectrum.py (bit-identical K, M), but
+Same mesh and matrices as inverse/dirichlet_spectrum.py (bit-identical K, M; --element P2 uses the
+isoparametric P2 discretisation of p2/bmp2.py on the fixed domain), but
   * Krylov-Schur with spectrum slicing on [lam_lo, lam_max] (shift-and-invert, MUMPS Cholesky),
     optionally split over MPI sub-communicators (--partitions), no global eigenvector storage;
   * completeness certificate by Sylvester inertia: nu(sigma) = #negative eigenvalues of K - sigma M
@@ -28,7 +29,19 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 
-def build_matrices(n, seed, h, L0, T_ext):
+def build_matrices(n, seed, h, L0, T_ext, element='P1'):
+    if element == 'P2':                       # isoparametric P2 on the fixed domain (bm_cusps/p2/bmp2.py)
+        sys.path.insert(0, str(HERE.parent / 'p2'))
+        from bmsurf import BMSurface
+        from bmp2 import build_mesh_fixed, p2_enrich, assemble_p2, restrict_free
+        surf = BMSurface.random(n, np.random.default_rng(seed))
+        m = build_mesh_fixed(surf, h, L0=L0, T_ext=T_ext)
+        p2 = p2_enrich(m); K, M = assemble_p2(p2)
+        K, M, free = restrict_free(K, M, p2['nn'], p2['dirichlet'])
+        meta = dict(cusp_widths=m['cusp_widths'], depths=[float(math.log(y) + T_ext) for y in sorted(m['Y'])],
+                    dof=int(len(free)), element='P2', domain='fixed: Y_c = k_c/L0',
+                    fallback_elements=p2['n_fallback'])
+        return K.tocsr(), M.tocsr(), meta
     import bmsurf
     from bmsurf import BMSurface, build_mesh
     from bmfem import stiffness, mass, restrict
@@ -141,12 +154,13 @@ def main():
     ap.add_argument('--partitions', type=int, default=1); ap.add_argument('--tol', type=float, default=1e-10)
     ap.add_argument('--out'); ap.add_argument('--audit'); ap.add_argument('--audit-points', type=int, default=20)
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--element', choices=('P1', 'P2'), default='P1')
     args, _petsc = ap.parse_known_args()
     rank = comm.getRank()
     if args.selftest:
         sys.exit(0 if selftest(comm) else 1)
     t0 = time.monotonic()
-    K, M, meta = build_matrices(args.n, args.seed, args.h, args.L0, args.T_ext)
+    K, M, meta = build_matrices(args.n, args.seed, args.h, args.L0, args.T_ext, args.element)
     if rank == 0:
         print('seed=%d h=%g T_ext=%g DOF=%d' % (args.seed, args.h, args.T_ext, meta['dof']), flush=True)
     if args.audit:
@@ -173,7 +187,8 @@ def main():
                    certificate='Sylvester inertia (MUMPS LDL^T) at both interval ends; discrete problem only',
                    seconds=time.monotonic() - t0, seconds_solve=t_solve,
                    solver='slepc_krylovschur_slicing_mumps', partitions=args.partitions, mpi_size=comm.getSize(),
-                   source_hashes={p: hashlib.sha256((HERE.parent / p).read_bytes()).hexdigest() for p in ('bmsurf.py', 'bmfem.py')},
+                   source_hashes={p: hashlib.sha256((HERE.parent / p).read_bytes()).hexdigest()
+                                  for p in ('bmsurf.py', 'bmfem.py', 'p2/bmp2.py') if (HERE.parent / p).exists()},
                    numpy_version=np.__version__, scipy_version=scipy.__version__,
                    petsc4py_version=petsc4py.__version__, slepc4py_version=slepc4py.__version__)
         path = Path(args.out); path.parent.mkdir(parents=True, exist_ok=True)

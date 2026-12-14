@@ -37,9 +37,14 @@ def env(r):
     return SIG_N * (np.maximum(r, 1e-9) / 25.0) ** 0.2
 
 
+ELEMENT = 'P1'                  # 'P2': lambda_h = lambda (1 + C_P2 lambda^2 h^4)
+C_P2 = 1.2e-3                   # fitted on the fixed-domain P2 convergence study (p2/test_rates.py)
+
+
 def chirp(r, h):
     lam = r ** 2 + 0.25
-    return np.sqrt(np.maximum(lam * (1 + C_EFF * lam * h ** 2) - 0.25, 0))
+    rel = C_EFF * lam * h ** 2 if ELEMENT == 'P1' else C_P2 * lam ** 2 * h ** 4
+    return np.sqrt(np.maximum(lam * (1 + rel) - 0.25, 0))
 
 
 def lattice_points(umax):
@@ -81,7 +86,7 @@ def setup(T, h, nk=40):
         assert np.max(np.abs(G0 - exact)) < 1e-6 * max(1, np.abs(exact).max()), np.max(np.abs(G0 - exact))
         _BASIS[kT] = (g, hfun, ms, A, pts, U, H, np.gradient(H, RR, axis=0), cosm, G0)
     g, hfun, ms, A, pts, U, H, dH, cosm, G0 = _BASIS[kT]
-    key = (kT, round(h, 6))
+    key = (kT, round(h, 6), ELEMENT)
     if key in _DK:
         return ms, A, _DK[key], H, dH
     G1 = cosm.T @ hfun(chirp(RR, h))
@@ -121,11 +126,14 @@ def design(mstar, T, h, rmax, sig):
 
 
 if __name__ == '__main__':
+    import sys as _sys
+    if len(_sys.argv) > 1 and _sys.argv[1] == 'P2':
+        ELEMENT = 'P2'
     t0 = time.time()
     sig, mean = ensemble_sigma()
     print('ensemble (600 random n=7 surfaces): mean c_m for m=3..12:', [round(mean[m], 2) for m in range(3, 13)])
     print('                                    rms of Dc_m          :', [round(sig[m], 2) for m in range(3, 13)])
-    HS = np.geomspace(0.08, 0.003, 22)
+    HS = np.geomspace(0.08, 0.003, 22) if ELEMENT == 'P1' else np.geomspace(0.16, 0.01, 22)
     RMAX = (25, 40, 60, 80, 120, 160)
     table = []
     for m in range(3, 11):
@@ -133,7 +141,7 @@ if __name__ == '__main__':
         res = {}                                     # (T, h, rmax) -> result
         now = None
         for T in Ts:
-            r = design(m, T, 0.06, 25.4, sig)
+            r = design(m, T, 0.06 if ELEMENT == 'P1' else 0.12, 25.4, sig)
             if r and (now is None or r['err'] < now['err']):
                 now = r
             for h in HS:
@@ -148,17 +156,18 @@ if __name__ == '__main__':
             ok = [r for (T, h, rm), r in res.items() if rm == rmax and r['err'] <= 0.15]
             row['hmin'][rmax] = ({k: v for k, v in max(ok, key=lambda r: (r['h'], -r['err'])).items() if k != 'alpha'}
                                  if ok else None)
-        opts = [(17137 * (0.06 / v['h']) ** 2, A_EFF / (4 * math.pi) * k ** 2, k, v) for k, v in row['hmin'].items() if v]
+        dof_ref = 17137 * (0.06 / 1) ** 2 if ELEMENT == 'P1' else 22755 * 0.12 ** 2      # DoF ~ dof_ref / h^2 (T_ext = 7)
+        opts = [(dof_ref / v['h'] ** 2, A_EFF / (4 * math.pi) * k ** 2, k, v) for k, v in row['hmin'].items() if v]
         if opts:
             dof, nev, k, v = min(opts, key=lambda o: o[0] * o[1])
             row['cheapest'] = dict(rmax=k, h=v['h'], T=v['T'], dof_P1=dof, n_eig=nev, collar_depth_min=2 * v['T'])
         table.append(row)
         hm = ' '.join('%3d:%s' % (k, ('%.4f' % v['h']) if v else '  -   ') for k, v in row['hmin'].items())
         ch = row.get('cheapest') or {}
-        print('m=%2d ell=%.3f | existing (h=.06,r<=25.4): chirp %.2f cutoff %.2f noise %.2f | min h: %s | cheapest r_max=%s h=%s DoF=%s eig=%s  (%.0fs)'
+        print('m=%2d ell=%.3f | existing (h=.06/.12,r<=25.4): chirp %.2f cutoff %.2f noise %.2f | min h: %s | cheapest r_max=%s h=%s DoF=%s eig=%s  (%.0fs)'
               % (m, ell(m), now['chirp_rms'], now['tail'], now['noise'], hm, ch.get('rmax'), ch.get('h') and '%.4f' % ch['h'],
                  ch.get('dof_P1') and '%.1e' % ch['dof_P1'], ch.get('n_eig') and '%.0f' % ch['n_eig'], time.time() - t0),
               flush=True)
     json.dump(dict(C_eff=C_EFF, budget='sqrt(chirp_rms^2 + cutoff_rms^2) <= 0.15', spline_degree=P_DEG, A_eff=A_EFF,
                    sigma={str(k): v for k, v in sig.items()}, mean={str(k): v for k, v in mean.items()}, rows=table),
-              open(__import__('pathlib').Path(__file__).with_name('requirements.json'), 'w'), indent=1, default=lambda o: o.tolist() if hasattr(o, 'tolist') else float(o))
+              open(__import__('pathlib').Path(__file__).with_name('requirements.json' if ELEMENT == 'P1' else 'requirements_P2.json'), 'w'), indent=1, default=lambda o: o.tolist() if hasattr(o, 'tolist') else float(o))

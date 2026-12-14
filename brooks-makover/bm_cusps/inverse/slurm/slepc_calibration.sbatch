@@ -1,7 +1,8 @@
 #!/bin/bash
 # SLEPc calibration run: certified-complete spectra for the reference pair, two finer meshes.
-#   sbatch --array=1-4 inverse/slurm/slepc_calibration.sbatch      (run from bm_cusps/)
-# Task 1/2: seed 12 / 5946 at h = 0.03; task 3/4: seed 12 / 5946 at h = 0.02.  T_ext = 7, lambda <= 1600 (r <= 40).
+#   sbatch --array=1-8 inverse/slurm/slepc_calibration.sbatch      (run from bm_cusps/)
+# Tasks 1-4: P1 (production mesh), seed 12 / 5946 at h = 0.03 and 0.02.
+# Tasks 5-8: P2 (fixed domain, p2/bmp2.py), seed 12 / 5946 at h = 0.06 and 0.04.  T_ext = 7, lambda <= 1600 (r <= 40).
 #SBATCH --job-name=bm-slepc
 #SBATCH --partition=std
 #SBATCH --nodes=1
@@ -15,10 +16,14 @@ source /home/jupyter/anaconda3/etc/profile.d/conda.sh
 conda activate /home/esul01/envs/slepc
 export OMP_NUM_THREADS=1
 case "${SLURM_ARRAY_TASK_ID}" in
-  1) SEED=12;   H=0.03 ;;
-  2) SEED=5946; H=0.03 ;;
-  3) SEED=12;   H=0.02 ;;
-  4) SEED=5946; H=0.02 ;;
+  1) SEED=12;   H=0.03; EL=P1 ;;
+  2) SEED=5946; H=0.03; EL=P1 ;;
+  3) SEED=12;   H=0.02; EL=P1 ;;
+  4) SEED=5946; H=0.02; EL=P1 ;;
+  5) SEED=12;   H=0.06; EL=P2 ;;
+  6) SEED=5946; H=0.06; EL=P2 ;;
+  7) SEED=12;   H=0.04; EL=P2 ;;
+  8) SEED=5946; H=0.04; EL=P2 ;;
 esac
 LAMMAX=1600.0
 OUTDIR=inverse/cluster_results_slepc
@@ -27,5 +32,5 @@ MUMPS_OPTS="-mat_mumps_icntl_13 1 -mat_mumps_icntl_24 1"
 # 0) self-test against scipy eigsh (small mesh), stops the job if it fails
 srun -n 4 python inverse/slepc_spectrum.py --selftest $MUMPS_OPTS
 # 1) certified spectrum by spectrum slicing (16 slices x 2 ranks)
-srun -n 32 python inverse/slepc_spectrum.py --seed $SEED --h $H --T-ext 7 --lam-max $LAMMAX --partitions 16 \
-     --out "$OUTDIR/n7_s${SEED}_h${H}_d7.0_slepc.json" $MUMPS_OPTS -eps_krylovschur_nev 300 -log_view :"$OUTDIR/n7_s${SEED}_h${H}.logview"
+srun -n 32 python inverse/slepc_spectrum.py --element $EL --seed $SEED --h $H --T-ext 7 --lam-max $LAMMAX --partitions 16 \
+     --out "$OUTDIR/n7_s${SEED}_${EL}_h${H}_d7.0_slepc.json" $MUMPS_OPTS -eps_krylovschur_nev 300 -log_view :"$OUTDIR/n7_s${SEED}_${EL}_h${H}.logview"
