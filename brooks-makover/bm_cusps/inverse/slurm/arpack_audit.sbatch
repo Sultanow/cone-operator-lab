@@ -16,6 +16,6 @@ mkdir -p inverse/audit
 for f in inverse/cluster_results/n7_s*_h*_d*_N*.json; do
   b=$(basename "$f" .json)
   read SEED H TEXT < <(python -c "import json,sys; d=json.load(open('$f')); print(d['seed'], d['h'], d['T_ext'])")
-  srun -n 4 python inverse/slepc_spectrum.py --audit "$f" --seed $SEED --h $H --T-ext $TEXT --audit-points 20 \
-       --out "inverse/audit/${b}_audit.json" -mat_mumps_icntl_13 1 -mat_mumps_icntl_24 1
+  mpiexec -n 4 python inverse/slepc_spectrum.py --audit "$f" --seed $SEED --h $H --T-ext $TEXT --audit-points 20 \
+       --out "inverse/audit/${b}_audit.json"
 done

@@ -15,10 +15,10 @@ isoparametric P2 discretisation of p2/bmp2.py on the fixed domain), but
 Output schema bm-relative-dirichlet-v1 (+ certificate fields), readable by relative_decoder.py.
 
 Run (example, 2 x 16 MPI ranks):
-  mpiexec -n 32 python slepc_spectrum.py --seed 12 --h 0.03 --T-ext 7 --lam-max 1500 --partitions 16 \
-      --out results/n7_s12_h0.03_d7.0_slepc.json \
-      -mat_mumps_icntl_13 1 -mat_mumps_icntl_24 1
-(-mat_mumps_icntl_13 1 is required for correct inertia with MUMPS in parallel.)
+  mpiexec -n 32 python inverse/slepc_spectrum.py --seed 12 --h 0.03 --T-ext 7 --lam-max 1600 --partitions 16 \
+      --out inverse/cluster_results_slepc/n7_s12_P1_h0.03_d7.0_slepc.json -st_mat_mumps_icntl_13 1
+(-st_mat_mumps_icntl_13 1 makes MUMPS report the exact inertia in parallel inside the slicing; the
+script sets the same option itself for its own end-point inertia checks.)
 """
 from __future__ import annotations
 import argparse, hashlib, json, math, sys, time
@@ -61,15 +61,15 @@ def build_matrices(n, seed, h, L0, T_ext, element='P1'):
 
 
 def to_petsc(A, comm):
+    """Distributed AIJ matrix from a scipy CSR matrix: contiguous row blocks as PETSC_DECIDE would choose."""
     from petsc4py import PETSc
     A = A.tocsr(); n = A.shape[0]
-    P = PETSc.Mat().create(comm=comm)
-    P.setSizes([[PETSc.DECIDE, n], [PETSc.DECIDE, n]]); P.setType('aij')
-    P.setUp()
-    r0, r1 = P.getOwnershipRange()
-    sub = A[r0:r1]
-    P.setPreallocationCSR((sub.indptr.astype(PETSc.IntType), sub.indices.astype(PETSc.IntType)))
-    P.setValuesCSR(sub.indptr.astype(PETSc.IntType), sub.indices.astype(PETSc.IntType), sub.data)
+    size, rank = comm.getSize(), comm.getRank()
+    nloc = n // size + (1 if rank < n % size else 0)
+    r0 = rank * (n // size) + min(rank, n % size)
+    sub = A[r0:r0 + nloc]
+    P = PETSc.Mat().createAIJ(size=((nloc, n), (nloc, n)), comm=comm,
+                              csr=(sub.indptr.astype(PETSc.IntType), sub.indices.astype(PETSc.IntType), sub.data))
     P.assemble()
     return P
 
@@ -82,7 +82,7 @@ def inertia_count(Kp, Mp, sigma, comm):
     ksp = PETSc.KSP().create(comm=comm); ksp.setOperators(A); ksp.setType('preonly')
     pc = ksp.getPC(); pc.setType('cholesky'); pc.setFactorSolverType('mumps')
     pc.setFactorSetUpSolverType(); F = pc.getFactorMatrix()
-    F.setMumpsIcntl(13, 1); F.setMumpsIcntl(24, 1)
+    F.setMumpsIcntl(13, 1)                     # exact inertia in parallel (no ScaLAPACK root)
     ksp.setUp()
     nneg, nzero, npos = F.getInertia()
     ksp.destroy(); A.destroy()
@@ -142,10 +142,6 @@ def selftest(comm):
 
 
 def main():
-    import petsc4py, slepc4py
-    petsc4py.init(sys.argv); slepc4py.init(sys.argv)          # forward -mat_mumps_icntl_13 1 etc.
-    from petsc4py import PETSc
-    comm = PETSc.COMM_WORLD
     ap = argparse.ArgumentParser()
     ap.add_argument('--n', type=int, default=7); ap.add_argument('--seed', type=int)
     ap.add_argument('--h', type=float); ap.add_argument('--L0', type=float, default=1.0)
@@ -155,7 +151,12 @@ def main():
     ap.add_argument('--out'); ap.add_argument('--audit'); ap.add_argument('--audit-points', type=int, default=20)
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--element', choices=('P1', 'P2'), default='P1')
-    args, _petsc = ap.parse_known_args()
+    args, petsc_args = ap.parse_known_args()
+    # PETSc sees only the options argparse does not know (it would read '--h' as its help flag '-h')
+    import petsc4py, slepc4py
+    petsc4py.init([sys.argv[0]] + petsc_args); slepc4py.init([sys.argv[0]] + petsc_args)
+    from petsc4py import PETSc
+    comm = PETSc.COMM_WORLD
     rank = comm.getRank()
     if args.selftest:
         sys.exit(0 if selftest(comm) else 1)

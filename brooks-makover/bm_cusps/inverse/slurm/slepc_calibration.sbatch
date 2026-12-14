@@ -28,9 +28,9 @@ esac
 LAMMAX=1600.0
 OUTDIR=inverse/cluster_results_slepc
 mkdir -p "$OUTDIR"
-MUMPS_OPTS="-mat_mumps_icntl_13 1 -mat_mumps_icntl_24 1"
+MUMPS_OPTS="-st_mat_mumps_icntl_13 1"
 # 0) self-test against scipy eigsh (small mesh), stops the job if it fails
-srun -n 4 python inverse/slepc_spectrum.py --selftest $MUMPS_OPTS
+mpiexec -n 4 python inverse/slepc_spectrum.py --selftest $MUMPS_OPTS
 # 1) certified spectrum by spectrum slicing (16 slices x 2 ranks)
-srun -n 32 python inverse/slepc_spectrum.py --element $EL --seed $SEED --h $H --T-ext 7 --lam-max $LAMMAX --partitions 16 \
+mpiexec -n 32 python inverse/slepc_spectrum.py --element $EL --seed $SEED --h $H --T-ext 7 --lam-max $LAMMAX --partitions 16 \
      --out "$OUTDIR/n7_s${SEED}_${EL}_h${H}_d7.0_slepc.json" $MUMPS_OPTS -eps_krylovschur_nev 300 -log_view :"$OUTDIR/n7_s${SEED}_${EL}_h${H}.logview"
