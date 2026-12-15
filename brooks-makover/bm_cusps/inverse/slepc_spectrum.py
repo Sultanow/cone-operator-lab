@@ -11,6 +11,9 @@ isoparametric P2 discretisation of p2/bmp2.py on the fixed domain), but
   * --audit FILE.json: inertia-only check of an existing (e.g. ARPACK) spectrum: compares
     nu(sigma) with the number of listed eigenvalues below sigma at --audit-points points.
   * --selftest: small problem (h = 0.12), compares with scipy eigsh.
+  * --save-matrices FILE.npz builds K, M once and exits; --matrices FILE.npz loads them instead of building.
+    inverse/slurm/slepc_trace10.sbatch uses this to run many independent one-process slices of an interval
+    (each with its own inertia certificate), so that a crash in one MUMPS factorisation costs one slice only.
 
 Output schema bm-relative-dirichlet-v1 (+ certificate fields), readable by relative_decoder.py.
 
@@ -61,6 +64,28 @@ def build_matrices(n, seed, h, L0, T_ext, element='P1'):
     meta = dict(cusp_widths=sorted(int(k) for k in surf.k), depths=[math.log(c.Y) for c in chains],
                 outer_lengths=[float(c.L) for c in chains], dof=int(len(free)))
     return K, M, meta
+
+
+def save_matrices(path, K, M, meta, args):
+    K, M = K.tocsr(), M.tocsr()
+    key = dict(n=args.n, seed=args.seed, h=args.h, L0=args.L0, T_ext=args.T_ext, element=args.element)
+    tmp = Path(str(path) + '.tmp.npz')
+    np.savez(tmp, K_data=K.data, K_indices=K.indices, K_indptr=K.indptr, M_data=M.data, M_indices=M.indices,
+             M_indptr=M.indptr, shape=np.array(K.shape), meta=json.dumps(meta), key=json.dumps(key))
+    tmp.replace(path)
+
+
+def load_matrices(path, args):
+    import scipy.sparse as sp
+    z = np.load(path)
+    key = json.loads(str(z['key']))
+    want = dict(n=args.n, seed=args.seed, h=args.h, L0=args.L0, T_ext=args.T_ext, element=args.element)
+    if key != want:
+        raise ValueError('matrix file %s was built for %s, not %s' % (path, key, want))
+    shp = tuple(z['shape'])
+    K = sp.csr_matrix((z['K_data'], z['K_indices'], z['K_indptr']), shape=shp)
+    M = sp.csr_matrix((z['M_data'], z['M_indices'], z['M_indptr']), shape=shp)
+    return K, M, json.loads(str(z['meta']))
 
 
 def to_petsc(A, comm):
@@ -193,6 +218,7 @@ def main():
     ap.add_argument('--out'); ap.add_argument('--audit'); ap.add_argument('--audit-points', type=int, default=20)
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--element', choices=('P1', 'P2'), default='P1')
+    ap.add_argument('--save-matrices'); ap.add_argument('--matrices')
     args, petsc_args = ap.parse_known_args()
     # PETSc sees only the options argparse does not know (it would read '--h' as its help flag '-h')
     import petsc4py, slepc4py
@@ -203,9 +229,17 @@ def main():
     if args.selftest:
         sys.exit(0 if selftest(comm) else 1)
     t0 = time.monotonic()
-    K, M, meta = build_matrices(args.n, args.seed, args.h, args.L0, args.T_ext, args.element)
+    if args.matrices:
+        K, M, meta = load_matrices(args.matrices, args)
+    else:
+        K, M, meta = build_matrices(args.n, args.seed, args.h, args.L0, args.T_ext, args.element)
     if rank == 0:
         print('seed=%d h=%g T_ext=%g DOF=%d' % (args.seed, args.h, args.T_ext, meta['dof']), flush=True)
+    if args.save_matrices:
+        if rank == 0:
+            save_matrices(args.save_matrices, K, M, meta, args)
+            print('matrices saved: %s (%.0f s)' % (args.save_matrices, time.monotonic() - t0), flush=True)
+        return
     if args.audit:
         ex = json.loads(Path(args.audit).read_text())
         for key in ('seed', 'h', 'T_ext', 'n'):
