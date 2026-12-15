@@ -17,6 +17,9 @@
 #   sbatch --array=9-16 --mem=340G inverse/slurm/slepc_trace10.sbatch    # h = 0.02 (also fits n11)
 #   python inverse/merge_windows.py                                      # afterwards, no cluster needed
 #   ONLY="7 23" sbatch --array=4 ...    # rerun only the listed slices of a window (existing slices are kept)
+#   SLICE_TIMEOUT=2h sbatch ...         # per attempt; default 75 min at h = 0.02 (a slice took 13-28 min), 3 h at 0.015
+#   A slice that hangs is killed and retried with other shifts; in job 178553 one whole-window run
+#   (h = 0.02, window 3) sat at about one busy core for 45 min after its siblings had finished in 28 min.
 #SBATCH --job-name=bm-trace10
 #SBATCH --partition=std
 #SBATCH --nodes=1
@@ -40,13 +43,14 @@ SEED=${SEEDS[$(( I / 4 ))]}
 WIN=$(( I % 4 + 1 ))
 LO=${EDGES[$(( WIN - 1 ))]}; HI=${EDGES[$WIN]}
 EL=P2; TEXT=7.0
+if [[ -z "${SLICE_TIMEOUT:-}" ]]; then if [[ $H == 0.02 ]]; then SLICE_TIMEOUT=75m; else SLICE_TIMEOUT=3h; fi; fi
 NP=${SLURM_NTASKS:-60}            # slices running at the same time
 NS=${NS:-60}                      # slices per window (about 150 eigenvalues each)
 OUTDIR=inverse/cluster_results_slepc/trace10_windows
 mkdir -p "$OUTDIR"
 TAG="n7_s${SEED}_${EL}_h${H}_d${TEXT}_L10000_w${WIN}"
 MATS="${TMPDIR:-/tmp}/bm_${TAG}_${SLURM_JOB_ID}.npz"
-echo "task $T: seed $SEED, h $H, window $WIN = [$LO, $HI], $NS slices, $NP at a time, stack $(ulimit -s)"
+echo "task $T: seed $SEED, h $H, window $WIN = [$LO, $HI], $NS slices, $NP at a time, timeout $SLICE_TIMEOUT, stack $(ulimit -s)"
 COMMON=(--element $EL --seed $SEED --h $H --T-ext $TEXT)
 # 0) self-test against scipy eigsh (small mesh); stops the job if it fails
 mpiexec -n 4 python inverse/slepc_spectrum.py --selftest || exit 1
@@ -61,7 +65,7 @@ run_slice() {
     [[ -s "$out" ]] && { echo "slice $i: exists"; return 0; }
     log=$(printf "%s/%s_s%02d.log" "$OUTDIR" "$TAG" "$i")
     for nev in 150 110 190; do
-        timeout 3h mpiexec -n 1 --bind-to none python inverse/slepc_spectrum.py "${COMMON[@]}" --matrices "$MATS" \
+        timeout "$SLICE_TIMEOUT" mpiexec -n 1 --bind-to none python inverse/slepc_spectrum.py "${COMMON[@]}" --matrices "$MATS" \
             --lam-lo "$a" --lam-max "$b" --partitions 1 --out "$out" -eps_krylovschur_nev $nev >> "$log" 2>&1
         rc=$?
         if (( rc == 0 )) && grep -q '"certified": true' "$out" 2>/dev/null; then
@@ -72,7 +76,7 @@ run_slice() {
     done
     return 1
 }
-export -f run_slice; export LO HI NS OUTDIR TAG MATS EL SEED H TEXT
+export -f run_slice; export LO HI NS OUTDIR TAG MATS EL SEED H TEXT SLICE_TIMEOUT
 export COMMON_STR="${COMMON[*]}"
 if [[ -n "${ONLY:-}" ]]; then LIST=$ONLY; else LIST=$(seq 0 $(( NS - 1 ))); fi
 printf "%s\n" $LIST | xargs -P "$NP" -I{} bash -c 'COMMON=($COMMON_STR); run_slice {}'
