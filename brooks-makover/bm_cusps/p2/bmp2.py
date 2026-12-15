@@ -129,7 +129,10 @@ def build_mesh_fixed(surf, h: float, L0: float = 1.0, T_ext: float = 7.0, centra
     curved = {}                                     # (i, j) sorted -> exact mid point in chart T
     junction = set()                                # tangency points of two horocycles (zero-angle corners)
     A_central = 0.45 * (0.8 * h) ** 2
-    opts = central_opts or ('pYq20a%.6g' % A_central)
+    # Triangle reads the area switch as digits and dots only: "%.6g" printed 6.48e-05 for h = 0.015, Triangle
+    # took a = 6.48 and the central regions were left unrefined (Dec 2026). Fixed-point is right for every h
+    # and gives the same value (hence the same mesh) as before for h >= 0.0186.
+    opts = central_opts or ('pYq20a%.12f' % A_central)
     central_start = len(tri)
     for v in range(2 * n):
         pts, ids, seg_corner = [], [], []
@@ -155,6 +158,10 @@ def build_mesh_fixed(surf, h: float, L0: float = 1.0, T_ext: float = 7.0, centra
         out = _triangle.triangulate({'vertices': P, 'segments': segs}, opts)
         Vo, To = out['vertices'], out['triangles']
         assert np.allclose(Vo[:m], P)
+        if central_opts is None:                   # the area bound must have been applied ('Y' lets boundary
+            e1, e2 = Vo[To[:, 1]] - Vo[To[:, 0]], Vo[To[:, 2]] - Vo[To[:, 0]]     # triangles exceed it, so the median)
+            assert np.median(0.5 * np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0])) <= A_central, \
+                "central triangulation ignored the area bound"
         g = list(ids) + [gid(('C', v, i)) for i in range(m, len(Vo))]
         add([tuple((g[q], Vo[q, 0], Vo[q, 1]) for q in map(int, t)) for t in To], 0)
     is_central = np.zeros(len(tri), dtype=bool); is_central[central_start:] = True
