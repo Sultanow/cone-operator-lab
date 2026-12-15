@@ -114,7 +114,8 @@ def decoder(spec, cS, cR, sig, hc, hf, lam_max, rmax, traces, depths=()):
         r, T, f = best
         ec, ef = est(r, T, m, hc, 7.0, True), est(r, T, m, hf, 7.0, True)
         rc, rf = est(r, T, m, hc, 7.0, False), est(r, T, m, hf, 7.0, False)
-        row = dict(trace=m, truth=cS[m], f=f, T=T, pred_rms=r['err'], corr_coarse=ec, corr_fine=ef,
+        row = dict(trace=m, truth=cS[m], f=f, T=T, pred_rms=r['err'], pred_shift=r['chirp_rms'], pred_cutoff=r['tail'],
+                   pred_noncommon=r['noise'], corr_coarse=ec, corr_fine=ef,
                    corr_richardson=(q * ef - ec) / (q - 1), raw_richardson=(q * rf - rc) / (q - 1))
         for d in depths:
             row[f'corr_fine_Text{d}'] = est(r, T, m, hf, d, True)
@@ -123,7 +124,7 @@ def decoder(spec, cS, cR, sig, hc, hf, lam_max, rmax, traces, depths=()):
 
 
 def dispersion_high(spec, h1=0.02, h2=0.015, lam_max=10000.5):
-    """P2 constant C2 from the mesh pair alone, per r band: (lam(h1) - lam(h2)) / (lam^2 (h1^4 - h2^4))."""
+    """P2 constant C2 from the mesh pair alone, per r band: (lam(h1) / lam(h2) - 1) / (lam^2 (h1^4 - h2^4))."""
     rows = []
     for s in (S, R):
         a, b = spec[(s, 'P2', h1, 7.0, lam_max)], spec[(s, 'P2', h2, 7.0, lam_max)]; n = min(len(a), len(b))
@@ -131,7 +132,31 @@ def dispersion_high(spec, h1=0.02, h2=0.015, lam_max=10000.5):
         for lo in range(10, 100, 10):
             sel = (r >= lo) & (r < lo + 10)
             rows.append(dict(seed=s, r_lo=lo, r_hi=lo + 10, n=int(sel.sum()),
-                             C2_P2=float(np.median((a[sel] - b[sel]) / (b[sel] ** 2 * (h1 ** 4 - h2 ** 4))))))
+                             C2_P2=float(np.median((a[sel] / b[sel] - 1) / (b[sel] ** 2 * (h1 ** 4 - h2 ** 4))))))
+    return rows
+
+
+def noncommon_high(spec, h1=0.02, h2=0.015, lam_max=10000.5):
+    """Non-common error up to r = 100, as in calibration(): deviation of each eigenvalue from one smooth shift
+    curve fitted to both graphs, against the Richardson reference in h^4 of the same pair (so only error
+    components that scale like h^4 are seen)."""
+    q = (h1 / h2) ** 4; ref = {}
+    for s in (S, R):
+        a, b = spec[(s, 'P2', h1, 7.0, lam_max)], spec[(s, 'P2', h2, 7.0, lam_max)]; n = min(len(a), len(b))
+        ref[s] = (q * b[:n] - a[:n]) / (q - 1)
+    rows = []
+    for h in (h1, h2):
+        lam = {s: spec[(s, 'P2', h, 7.0, lam_max)][:len(ref[s])] for s in (S, R)}
+        X = np.concatenate([rr(ref[s]) for s in (S, R)]); Y = np.concatenate([lam[s] / ref[s] - 1 for s in (S, R)])
+        fit = np.polynomial.Polynomial.fit(X[X >= 3], Y[X >= 3], 6)        # common smooth shift, both graphs
+        for lo in range(10, 100, 10):
+            dev, sh = [], []
+            for s in (S, R):
+                r = rr(ref[s]); sel = (r >= lo) & (r < lo + 10); sm = ref[s][sel] * (1 + fit(r[sel]))
+                dev.append(rr(lam[s][sel]) - rr(sm)); sh.append(rr(sm) - r[sel])
+            dev, sh = np.concatenate(dev), np.concatenate(sh); rms = float(np.sqrt(np.mean(dev ** 2)))
+            rows.append(dict(element='P2', h=h, r_lo=lo, r_hi=lo + 10, mean_shift_r=float(np.mean(sh)), rms_noncommon_r=rms,
+                             kappa=rms / float(np.mean(sh)), model_rms=CAL['KAPPA_NC'] * float(np.mean(sh)) + CAL['D0']))
     return rows
 
 
@@ -166,11 +191,17 @@ if __name__ == '__main__':
         write('slepc_dispersion_P2_h002_h0015.csv', dh)
         show('P2 constant C2 from the pair h = 0.02 / 0.015 alone (median per r band)', dh,
              ['seed', 'r_lo', 'r_hi', 'n', 'C2_P2'])
+        nh = noncommon_high(spec)
+        write('slepc_noncommon_P2_h002_h0015.csv', nh)
+        show('non-common error in r up to r = 100 (reference: Richardson over h = 0.02 / 0.015)', nh,
+             ['h', 'r_lo', 'r_hi', 'mean_shift_r', 'rms_noncommon_r', 'kappa', 'model_rms'])
         d100 = decoder(spec, cS, cR, sig, 0.02, 0.015, 10000.5, 100.0, range(3, 12))
         write('slepc_decoder_rmax100_P2_h002_h0015.csv', d100)
         show('decoder, r <= 100, P2 h = 0.02 / 0.015', d100,
              ['trace', 'truth', 'f', 'pred_rms', 'corr_coarse', 'corr_fine', 'corr_richardson', 'raw_richardson'])
-        extra = dict(dispersion_r100=dh, decoder_r100=d100)
+        show('predicted rms by part (h = 0.015; the shift part is removed by the correction)', d100,
+             ['trace', 'pred_rms', 'pred_shift', 'pred_cutoff', 'pred_noncommon'])
+        extra = dict(dispersion_r100=dh, noncommon_r100=nh, decoder_r100=d100)
     (OUT / 'slepc_eval.json').write_text(json.dumps(dict(calibrated_model=CAL, dispersion=disp, noncommon=nonc,
                                                           decoder_r40=d40, decoder_r50=d50, **extra),
                                                      indent=1, default=float) + '\n')

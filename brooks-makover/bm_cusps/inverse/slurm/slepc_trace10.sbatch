@@ -13,7 +13,9 @@
 #   task  5-8 : seed 5946, h = 0.015, windows 1-4      task 13-16: seed 5946, h = 0.02, windows 1-4
 #
 #   sbatch --array=4 inverse/slurm/slepc_trace10.sbatch                  # pilot: costliest window
-#   sbatch --array=1-3,5-8 inverse/slurm/slepc_trace10.sbatch            # h = 0.015 (one per 768-GB node)
+#   sbatch --array=1-8 --ntasks=48 --mem=370G inverse/slurm/slepc_trace10.sbatch   # h = 0.015: 21-36 min, <= 251 GB per task
+#     (job 178655; 60 slices at a time hit the memory limit at 360 GB, retries recovered them. The first
+#     h = 0.015 spectra, job 178619, were discarded: Triangle read the area bound '6.48e-05' as 6.48, see bmsurf.py)
 #   sbatch --array=9-16 --mem=340G inverse/slurm/slepc_trace10.sbatch    # h = 0.02 (also fits n11)
 #   python inverse/merge_windows.py                                      # afterwards, no cluster needed
 #   ONLY="7 23" sbatch --array=4 ...    # rerun only the listed slices of a window (existing slices are kept)
