@@ -8,6 +8,8 @@
 #   task  5-8 : seed 5946, h = 0.015, windows 1-4      task 13-16: seed 5946, h = 0.02, windows 1-4
 #
 #   sbatch --array=4 inverse/slurm/slepc_trace10.sbatch                  # pilot: costliest window
+#   (first pilot, job 178530: SEGV in one rank after 17 min at 0.81M unknowns, 424 GB; hence the unlimited
+#    stack for MUMPS's frontal matrices, a larger MUMPS workspace and 60 instead of 64 slices)
 #   sbatch --array=1-3,5-8 inverse/slurm/slepc_trace10.sbatch            # h = 0.015 (one per 768-GB node)
 #   sbatch --array=9-16 --mem=340G inverse/slurm/slepc_trace10.sbatch    # h = 0.02 (also fits n11)
 #   python inverse/merge_windows.py                                      # afterwards, no cluster needed
@@ -17,7 +19,7 @@
 #SBATCH --job-name=bm-trace10
 #SBATCH --partition=std
 #SBATCH --nodes=1
-#SBATCH --ntasks=64
+#SBATCH --ntasks=60
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=700G
 #SBATCH --time=08:00:00
@@ -26,6 +28,9 @@ set -euo pipefail
 source /home/jupyter/anaconda3/etc/profile.d/conda.sh
 conda activate /home/esul01/envs/slepc
 export OMP_NUM_THREADS=1
+# MUMPS keeps frontal matrices partly on the stack; indefinite LDL^T at large shifts delays pivots and grows them
+ulimit -s unlimited 2>/dev/null || ulimit -s "$(ulimit -H -s)"
+echo "stack limit: $(ulimit -s)"
 # conda Open MPI: UCX hangs on this cluster (netlink); single-node jobs use shared memory / TCP instead
 export OMPI_MCA_pml=^ucx OMPI_MCA_osc=^ucx OMPI_MCA_btl=^uct
 T=${SLURM_ARRAY_TASK_ID}
@@ -37,7 +42,7 @@ WIN=$(( I % 4 + 1 ))
 LO=${EDGES[$(( WIN - 1 ))]}; HI=${EDGES[$WIN]}
 EL=P2
 TEXT=7.0
-NP=${SLURM_NTASKS:-64}
+NP=${SLURM_NTASKS:-60}
 OUTDIR=inverse/cluster_results_slepc/trace10_windows
 mkdir -p "$OUTDIR"
 TAG="n7_s${SEED}_${EL}_h${H}_d${TEXT}_L10000_w${WIN}"
@@ -47,4 +52,4 @@ mpiexec -n 4 python inverse/slepc_spectrum.py --selftest
 # 1) certified spectrum of the window by spectrum slicing (NP slices x 1 rank, ~140 eigenvalues each)
 mpiexec -n $NP python inverse/slepc_spectrum.py --element $EL --seed $SEED --h $H --T-ext $TEXT \
      --lam-lo $LO --lam-max $HI --partitions $NP --out "$OUTDIR/${TAG}_slepc.json" \
-     -eps_krylovschur_nev 150 -log_view :"$OUTDIR/${TAG}.logview"
+     -eps_krylovschur_nev 150 -mat_mumps_icntl_14 60 -st_mat_mumps_icntl_14 60 -options_left -log_view :"$OUTDIR/${TAG}.logview"
