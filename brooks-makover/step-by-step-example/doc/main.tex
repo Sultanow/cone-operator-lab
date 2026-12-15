@@ -1,5 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{longtable}
 \usepackage{amsmath,amssymb,booktabs,array,graphicx,hyperref,xcolor}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -958,15 +959,25 @@ The certified spectrum computation and the inertia audit proposed in earlier dra
 
 \section{Data availability}
 All code and data behind this note are in the public repository \texttt{cone-operator-lab}, \url{https://github.com/Sultanow/cone-operator-lab}, folder \texttt{brooks-makover}. Table~\ref{tab:artifacts} lists the artifacts behind each result. Spectra are JSON files with the schema \texttt{bm-relative-dirichlet-v1}; they record mesh width, truncation depth, solver, residuals and hashes of the source files, and the SLEPc spectra also their inertia counts.
-\begin{table}[htbp]
-\centering
-\footnotesize
+{\footnotesize
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
 \caption{Artifacts and repository locations. Paths are relative to \texttt{brooks-makover/bm\_cusps/}, except those beginning with \texttt{step-by-step-example/}, which are relative to \texttt{brooks-makover/}. Names without a folder lie in the folder of the preceding entry.}
-\label{tab:artifacts}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
+\label{tab:artifacts}\\
 \toprule
 Result & Repository location\\
 \midrule
+\endfirsthead
+\multicolumn{2}{l}{\textit{Table~\ref{tab:artifacts}, continued}}\\
+\toprule
+Result & Repository location\\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
 Ribbon graph and multigraph picture (Fig.~\ref{fig:ribbon-graph}) & Script: \path|step-by-step-example/make_figures.py|\newline Figure: \path|step-by-step-example/ribbon_graph.png|\\\addlinespace[2pt]
 Three-dimensional cusp funnels (Fig.~\ref{fig:genus3-3d}) & Script: \path|step-by-step-example/vis3d/cusp_funnels/run_all.py|\newline Mesh: \path|genus3_cusp_funnels.obj|, \path|genus3_cusp_funnels.stl|\\\addlinespace[2pt]
 Fundamental domain in the Poincar\'e disk (Fig.~\ref{fig:fundamental-domain}) & Script: \path|step-by-step-example/fundamental_domain/fundamental_domain.py|\newline Figure: \path|step-by-step-example/fundamental_domain/genus3_fundamental_domain.pdf|\\\addlinespace[2pt]
@@ -981,16 +992,14 @@ Five-length inversion (Sec.~6.3, Table~\ref{tab:multi-extrap}) & Jobs: \path|inv
 Sunada pair and ambiguity study (Sec.~6.4) & Scripts: \path|inverse/limits/gassmann_pair.py|, \path|inverse/limits/ambiguity_study.py|\newline Data: \path|inverse/limits/gassmann_pair.json|, \path|inverse/limits/ambiguity_n7.json|\\\addlinespace[2pt]
 Dual filters and P1 requirements (Sec.~6.5) & Scripts: \path|inverse/limits/chirp_model.py|, \path|real_test_meshes.py|, \path|requirements.py|\newline Data: \path|inverse/limits/real_test_meshes.json|, \path|inverse/limits/requirements.json|\\\addlinespace[2pt]
 P2 elements: tests, spectra, decoder (Sec.~6.6) & Code and tests: \path|p2/bmp2.py|, \path|p2/test_annulus.py|, \path|p2/test_rates.py| (\path|p2/rates_s12.json|)\newline Spectra: \path|p2/results/n7_s{12,5946}_P2_h{0.12,0.08}_d7.0.json|\newline Decoder and requirements: \path|p2/results/p2_decoder_test.json|, \path|inverse/limits/requirements_P2.json|\\\addlinespace[2pt]
-Certified spectra up to $r=40$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_calibration.sbatch| (tasks 1--8); solver \path|inverse/slepc_spectrum.py|\newline Spectra: \path|inverse/cluster_results_slepc/n7_s{12,5946}_{P1,P2}_h*_d7.0_slepc.json|\\\addlinespace[2pt]
-Depth test (Sec.~6.7) & Job: \path|inverse/slurm/slepc_calibration.sbatch| (tasks 9--12)\newline Spectra: \path|inverse/cluster_results_slepc/n7_s{12,5946}_P2_h0.04_d{5.5,8.5}_slepc.json|\\\addlinespace[2pt]
-Certified spectra up to $r=50$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_trace8.sbatch|\newline Spectra: \path|inverse/cluster_results_slepc/n7_s{12,5946}_P2_h{0.03,0.025}_d7.0_L2550_slepc.json|\\\addlinespace[2pt]
-Certified spectra up to $r=100$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_trace10.sbatch|; merge: \path|inverse/merge_windows.py|\newline Spectra: \path|inverse/cluster_results_slepc/n7_s{12,5946}_P2_h{0.02,0.015}_d7.0_L10000_slepc.json|\newline Slices and logs: \path|inverse/cluster_results_slepc/trace10_windows/|\newline Mesher fix: \path|bmsurf.py|, \path|p2/bmp2.py|\\\addlinespace[2pt]
+Certified spectra up to $r=40$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_calibration.sbatch| (tasks 1--8); solver \path|inverse/slepc_spectrum.py|\newline Spectra: \path|inverse/cluster_results_slepc/|\newline\path|n7_s{12,5946}_{P1,P2}_h*_d7.0_slepc.json|\\\addlinespace[2pt]
+Depth test (Sec.~6.7) & Job: \path|inverse/slurm/slepc_calibration.sbatch| (tasks 9--12)\newline Spectra: \path|inverse/cluster_results_slepc/|\newline\path|n7_s{12,5946}_P2_h0.04_d{5.5,8.5}_slepc.json|\\\addlinespace[2pt]
+Certified spectra up to $r=50$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_trace8.sbatch|\newline Spectra: \path|inverse/cluster_results_slepc/|\newline\path|n7_s{12,5946}_P2_h{0.03,0.025}_d7.0_L2550_slepc.json|\\\addlinespace[2pt]
+Certified spectra up to $r=100$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_trace10.sbatch|; merge: \path|inverse/merge_windows.py|\newline Spectra: \path|inverse/cluster_results_slepc/|\newline\path|n7_s{12,5946}_P2_h{0.02,0.015}_d7.0_L10000_slepc.json|\newline Slices and logs: \path|inverse/cluster_results_slepc/trace10_windows/|\newline Mesher fix: \path|bmsurf.py|, \path|p2/bmp2.py|\\\addlinespace[2pt]
 Inertia audit of the ARPACK spectra (Sec.~6.7) & Job: \path|inverse/slurm/arpack_audit.sbatch|\newline Reports: \path|inverse/audit/*_audit.json| (16 files)\\\addlinespace[2pt]
 Calibration, depth and decoder tables (Sec.~6.7) & Script: \path|inverse/limits/slepc_eval.py|\newline Tables: \path|inverse/limits/slepc_eval/*.csv|, \path|slepc_eval.json|\\\addlinespace[2pt]
 Cluster environment (PETSc/SLEPc, MUMPS, Open MPI) & Setup: \path|inverse/slurm/setup_slepc_env.sh|\\\addlinespace[2pt]
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}}
 
 \section{Take-away}
 The worked example separates three facts that are easy to blur together.  First, the ribbon graph already determines the topology: cusp cycles plus Euler characteristic give genus $3$ exactly.  Second, compactification is a geometric operation, not merely the act of adding three points, and it can substantially change the low spectrum.  Third, the compact spectrum still remembers coarse geometry: Weyl's law hears the genus.  The exact forward enumeration identifies two mixed-turn double-edge cycles; the relative Dirichlet spectral filter independently estimates their number as $2.034185$ on the finest production mesh, with an unconstrained fixed-cutoff extrapolation of $1.997441$. All eight production comparisons round correctly. The extended multi-length campaign recovers all five rounded primitive multiplicities after mesh extrapolation in several filter settings, although trace $7$ remains sensitive to filter choice and cutoff. The ribbon graph itself cannot be heard in general: Sunada covers give non-isomorphic Brooks--Makover graphs with identical cusp widths and trace multiplicities. What the spectrum can deliver are trace-resolved cycle counts; for typical $n=7$ surfaces these single out the graph only from about trace $13$ on, well beyond the present spectral window. Second-order elements and certified spectra recover every primitive multiplicity up to trace $9$ from about $3.3\times10^5$ unknowns per surface at $r\le50$, and up to trace $10$ from $8.7\times10^5$ at $r\le100$. The measured error floor lies two orders of magnitude below the assumed one, and the decisive design choice turned out to be the filter support. A certificate of completeness does not certify the mesh: a misread area bound left the first fine meshes unrefined, and only the comparison across mesh widths revealed it. This is a reference-based numerical reconstruction, not a certified inverse theorem. On the compact surface, mesh extrapolation makes the Weyl genus independent of the cutoff to within $0.015$, the heat-trace constant with the area taken from the Weyl slope rounds to $g=3$ from the scalar spectrum alone, and the one-form Hodge Laplacian confirms $b_1=6$ and the scalar spectrum to $10^{-4}$. The equilateral metric on the same graph shows that the heat constant is not topological once cone points appear; whether genus remains recoverable there, and across surfaces of different genus, is the open benchmark.

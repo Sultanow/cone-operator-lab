@@ -1,7 +1,7 @@
 # Cusp neighbourhoods with their hyperbolic metric (Sec. 2.3, Fig. 4)
 
 `cusp_mesh_embedding.py` embeds the three cusp neighbourhoods (k = 24, 14, 4) of the worked example in R^3 by
-mesh embedding (Lander, Löffelholz, Taha, Trettel, Wienhard, arXiv:2609.06766, p. 4): exact hyperbolic edge
+mesh embedding (Lander, Löffelholtz, Taha, Trettel, Wienhard, arXiv:2609.06766, p. 4): exact hyperbolic edge
 lengths as rest lengths of a spring energy with short-range repulsion, plus bend springs across each edge
 (also with exact hyperbolic targets) against mesh-scale crumpling.
 
