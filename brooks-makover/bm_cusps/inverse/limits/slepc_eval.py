@@ -2,7 +2,8 @@
 depth test and dual-filter decoding of the primitive multiplicities.
 
 Input:  inverse/cluster_results_slepc/*_slepc.json (inverse/slurm/slepc_calibration.sbatch tasks 1-12,
-        inverse/slurm/slepc_trace8.sbatch tasks 1-4).
+        inverse/slurm/slepc_trace8.sbatch tasks 1-4, and the merged windows of inverse/slurm/slepc_trace10.sbatch,
+        see inverse/merge_windows.py; the r <= 100 part runs only once those are present).
 Output: inverse/limits/slepc_eval/*.csv and slepc_eval.json, tables on stdout (about 2 min).
 
     python inverse/limits/slepc_eval.py          (from bm_cusps/)
@@ -121,6 +122,19 @@ def decoder(spec, cS, cR, sig, hc, hf, lam_max, rmax, traces, depths=()):
     return rows
 
 
+def dispersion_high(spec, h1=0.02, h2=0.015, lam_max=10000.5):
+    """P2 constant C2 from the mesh pair alone, per r band: (lam(h1) - lam(h2)) / (lam^2 (h1^4 - h2^4))."""
+    rows = []
+    for s in (S, R):
+        a, b = spec[(s, 'P2', h1, 7.0, lam_max)], spec[(s, 'P2', h2, 7.0, lam_max)]; n = min(len(a), len(b))
+        a, b = a[:n], b[:n]; r = rr(b)
+        for lo in range(10, 100, 10):
+            sel = (r >= lo) & (r < lo + 10)
+            rows.append(dict(seed=s, r_lo=lo, r_hi=lo + 10, n=int(sel.sum()),
+                             C2_P2=float(np.median((a[sel] - b[sel]) / (b[sel] ** 2 * (h1 ** 4 - h2 ** 4))))))
+    return rows
+
+
 def show(title, rows, cols):
     print('\n' + title)
     print('  '.join('%10s' % c[:10] for c in cols))
@@ -146,5 +160,17 @@ if __name__ == '__main__':
     write('slepc_decoder_rmax50_P2_h003_h0025.csv', d50)
     show('decoder, r <= 50, P2 h = 0.03 / 0.025', d50,
          ['trace', 'truth', 'f', 'pred_rms', 'corr_coarse', 'corr_fine', 'corr_richardson', 'raw_richardson'])
+    extra = {}
+    if all((s, 'P2', h, 7.0, 10000.5) in spec for s in (S, R) for h in (0.02, 0.015)):
+        dh = dispersion_high(spec)
+        write('slepc_dispersion_P2_h002_h0015.csv', dh)
+        show('P2 constant C2 from the pair h = 0.02 / 0.015 alone (median per r band)', dh,
+             ['seed', 'r_lo', 'r_hi', 'n', 'C2_P2'])
+        d100 = decoder(spec, cS, cR, sig, 0.02, 0.015, 10000.5, 100.0, range(3, 12))
+        write('slepc_decoder_rmax100_P2_h002_h0015.csv', d100)
+        show('decoder, r <= 100, P2 h = 0.02 / 0.015', d100,
+             ['trace', 'truth', 'f', 'pred_rms', 'corr_coarse', 'corr_fine', 'corr_richardson', 'raw_richardson'])
+        extra = dict(dispersion_r100=dh, decoder_r100=d100)
     (OUT / 'slepc_eval.json').write_text(json.dumps(dict(calibrated_model=CAL, dispersion=disp, noncommon=nonc,
-                                                          decoder_r40=d40, decoder_r50=d50), indent=1, default=float) + '\n')
+                                                          decoder_r40=d40, decoder_r50=d50, **extra),
+                                                     indent=1, default=float) + '\n')

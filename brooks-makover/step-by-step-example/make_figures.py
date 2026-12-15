@@ -285,98 +285,43 @@ print(
 
 
 # ============================================================
-# 2. CONVERGENCE PLOT
+# 2. CONVERGENCE PLOT (native v0.4.5 runs, see the numerical-status note)
 # ============================================================
+# Input: bm_cusps/results_native/genus3_n7_seed12_h{0.12,0.10,0.08,0.06}_neig40.json, written by
+#   python run_bm.py --n 7 --seed 12 --h H --L0 1.0 --T-ext 5.0 --neig 40 --W 8 --out results_native/...
+import json
+from pathlib import Path
 
-h = [
-    0.12,
-    0.10,
-    0.08
+NATIVE = Path(__file__).resolve().parent.parent / "bm_cusps" / "results_native"
+HS = [0.12, 0.10, 0.08, 0.06]
+runs = [json.loads((NATIVE / ("genus3_n7_seed12_h%.2f_neig40.json" % h)).read_text()) for h in HS]
+series = [
+    ("a", "cusped surface: DtN root", [r["lambda1_cusped"] for r in runs], r"$\lambda_1(S)$", "#1f5fa8", "o"),
+    ("b", "compact surface", [r["lambda1_compact"] for r in runs], r"$\lambda_1(\bar S)$", "#c2581b", "s"),
 ]
-
-cusped = [
-    0.2324693214,
-    0.2322749276,
-    0.2320742785
-]
-
-compact = [
-    0.469456,
-    0.468826,
-    0.4680844126
-]
-
-
-fig, ax = plt.subplots(
-    figsize=(7.2, 4.6)
-)
-
-
-ax.plot(
-    h,
-    cusped,
-    marker="o",
-    linewidth=1.8,
-    markersize=6,
-    label=r"cusped $\lambda_1(S)$"
-)
-
-
-ax.plot(
-    h,
-    compact,
-    marker="o",
-    linewidth=1.8,
-    markersize=6,
-    label=r"compact $\lambda_1(\bar S)$"
-)
-
-
-# finer meshes should visually lie to the right
-ax.invert_xaxis()
-
-
-ax.set_xlabel(
-    "mesh width $h$ (finer to the right)"
-)
-
-ax.set_ylabel(
-    r"$\lambda_1$"
-)
-
-
-ax.set_title(
-    "Mesh refinement: two different spectral problems"
-)
-
-
-ax.grid(
-    True,
-    alpha=0.25
-)
-
-
-ax.legend(
-    frameon=True
-)
-
-
-fig.tight_layout()
-
-
-fig.savefig(
-    CONVERGENCE_OUT,
-    dpi=260,
-    bbox_inches="tight"
-)
-
-
+plt.rcParams.update({"font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9, "xtick.labelsize": 7,
+                     "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False})
+fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.5))
+h2 = [h * h for h in HS]
+for ax, (letter, title, vals, ylab, col, mk) in zip(axes, series):
+    # Richardson in h^2 from the two finest meshes, drawn at h = 0 with the line through them
+    rich = (HS[2] ** 2 * vals[3] - HS[3] ** 2 * vals[2]) / (HS[2] ** 2 - HS[3] ** 2)
+    ax.plot([0, h2[2]], [rich, vals[2]], ls=(0, (3, 2)), lw=0.9, color="0.45")
+    ax.plot(h2, vals, marker=mk, ms=4.5, lw=1.2, color=col)
+    ax.plot([0], [rich], marker=mk, ms=5, mfc="white", mec=col, mew=1.2, ls="none")
+    ax.annotate("Richardson %.4f" % rich, (0, rich), xytext=(6, 2), textcoords="offset points", fontsize=8,
+                va="bottom", ha="left")
+    ax.set_xticks([0] + h2)
+    ax.set_xticklabels(["0"] + ["%.2f" % h for h in HS])
+    ax.set_xlabel(r"mesh width $h$ (axis linear in $h^2$)")
+    ax.set_ylabel(ylab)
+    ax.set_title(title, loc="left")
+    ax.text(-0.22, 1.04, letter, transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom")
+    ax.set_xlim(-0.0008, h2[0] + 0.0008)
+    ax.margins(y=0.12)
+fig.tight_layout(w_pad=2.5)
+fig.savefig(CONVERGENCE_OUT, dpi=400, bbox_inches="tight")
 plt.close(fig)
-
-print(
-    f"Saved: {CONVERGENCE_OUT}"
-)
-
-
+print(f"Saved: {CONVERGENCE_OUT}")
 print()
 print("Done.")
