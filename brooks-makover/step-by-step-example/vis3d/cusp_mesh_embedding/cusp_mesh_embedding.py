@@ -1,11 +1,14 @@
 """Mesh embeddings of the three cusp neighbourhoods of the worked example (Sec. 2.3, Fig. 4).
 
-Each cusp neighbourhood {1 <= y <= k} (horocycle length k/y from k down to 1, truncated at y = k as in
-Sec. 3.1) is triangulated with edges of about 0.1 hyperbolic length. Every edge, and every vertex pair
+Each cusp neighbourhood {1 <= y <= 4k} (horocycle length k/y from k down to 1/4) is triangulated with edges
+of about 0.1 hyperbolic length; the truncation horocycle y = k of Sec. 3.1 (length 1) is marked in red and
+the part beyond it is drawn in grey. Every edge, and every vertex pair
 across an edge ("bend spring"), gets its exact hyperbolic distance in the upper half-plane as target
 length. Vertices are moved by L-BFGS on a Hookean spring energy plus short-range repulsion, the
-mesh-embedding method of Lander et al. (arXiv:2609.06766, p. 4), started from a flat-annulus /
-pseudosphere layout; a final pass keeps the bend springs at weight 0.05.
+mesh-embedding method of Lander et al. (arXiv:2609.06766, p. 4). The start is a surface of revolution with
+the true ring lengths: the pseudosphere where that is possible (horocycle length <= 2 pi) and a cone that
+opens downwards for the frill beyond it, so that the frill ruffles below the horn. A final pass keeps the bend
+springs at weight 0.05.
 
     python cusp_mesh_embedding.py          # ~5 min; writes the PNG, an NPZ and one OBJ per cusp
 Requirements: numpy, scipy, matplotlib.
@@ -24,6 +27,8 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection, Line3DCollection
 
 HERE = Path(__file__).resolve().parent
 H = 0.10                                                   # target hyperbolic edge length
+TAIL = 4.0                                                 # mesh up to y = TAIL * k
+DROOP = 1.2                                                # downward slope of the frill's starting cone
 COL = {24: '#2F64AD', 14: '#D9822B', 4: '#3A9148'}         # cusp colours of Figs. 2 and 3
 
 
@@ -68,11 +73,13 @@ def bend_pairs(tris):
 
 
 def initial(xs, ys, k, rng):
-    """Surface of revolution with the true ring radii k/(2 pi y): pseudosphere where possible, flat otherwise."""
+    """Surface of revolution with the true ring radii k/(2 pi y): pseudosphere where possible, and where not
+    (the frill, radius > 1) a cone that opens downwards with slope DROOP."""
     t = np.log(ys); R = k * np.exp(-t) / (2 * np.pi)
     tu = np.unique(t); Ru = k * np.exp(-tu) / (2 * np.pi)
     dz = np.sqrt(np.clip(1 - Ru ** 2, 0, None)) * np.gradient(tu)
     z = np.interp(t, tu, np.concatenate([[0], np.cumsum(0.5 * (dz[1:] + dz[:-1]))]))
+    z = z - DROOP * np.clip(R - 1, 0, None)
     th = 2 * np.pi * xs / k
     X = np.c_[R * np.cos(th), R * np.sin(th), z]
     return X + 0.02 * rng.standard_normal(X.shape) * np.minimum(R, 1)[:, None]
@@ -112,19 +119,23 @@ def dihedral_median(X, tris):
 
 
 def embed(k):
-    xs, ys, tris, E, L = annulus(k, float(k), H)
+    xs, ys, tris, E, L = annulus(k, TAIL * k, H)
     B = bend_pairs(tris); LB = hdist(xs, ys, B, k)
     EE, LL = np.vstack([E, B]), np.r_[L, LB]
     X = relax(initial(xs, ys, k, np.random.default_rng(11)), EE, LL, np.ones(len(LL)), rounds=20 if k == 24 else 12)
     X = relax(X, EE, LL, np.r_[np.ones(len(L)), 0.05 * np.ones(len(LB))], rounds=10 if k == 24 else 6)
     rel = np.linalg.norm(X[E[:, 0]] - X[E[:, 1]], axis=1) / L - 1
-    print(f'k={k:2d}: {len(xs)} vertices, {len(tris)} triangles; edge-length error rms {np.sqrt(np.mean(rel ** 2)):.1e}, '
-          f'max {np.abs(rel).max():.1e}; median dihedral {dihedral_median(X, tris):.1f} deg', flush=True)
+    core = ys[E].max(1) <= k * (1 + 1e-9); tc = ys[tris].max(1) <= k * (1 + 1e-9)
+    print(f'k={k:2d}: {len(xs)} vertices, {len(tris)} triangles; y <= k: edge-length error rms '
+          f'{np.sqrt(np.mean(rel[core] ** 2)):.1e}, max {np.abs(rel[core]).max():.1e}, median dihedral '
+          f'{dihedral_median(X, tris[tc]):.1f} deg; tail: rms {np.sqrt(np.mean(rel[~core] ** 2)):.1e}', flush=True)
     return dict(xs=xs, ys=ys, tris=tris, X=X, rel=rel)
 
 
-def centred(X, ys):
-    c0, c1 = X[ys == ys.min()].mean(0), X[ys == ys.max()].mean(0)
+def centred(X, ys, k):
+    """Axis from the centre of the horocycle y = 1 to that of the truncation horocycle y = k."""
+    yu = np.unique(ys); yk = yu[np.argmin(np.abs(yu - k))]
+    c0, c1 = X[ys == ys.min()].mean(0), X[ys == yk].mean(0)
     ax = (c1 - c0) / np.linalg.norm(c1 - c0)
     e1 = np.cross(ax, [1, 0, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
     Q = X - c0
@@ -146,39 +157,64 @@ def ruffle(d, k):
     return np.array(out)
 
 
+def render_cusp(d, k, path, light, elev=18, azim=-42):
+    """One cusp neighbourhood, rendered alone; the truncation ring y = k in red, the tail beyond it in grey."""
+    Xc = centred(d['X'], d['ys'], k); T = d['tris']; V = Xc[T]
+    nrm = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
+    sh = 0.42 + 0.58 * np.abs(nrm @ light)
+    tail = d['ys'][T].min(1) >= k - 1e-9                    # triangles beyond the truncation horocycle
+    base = np.where(tail[:, None], np.array(to_rgb('#B9B9B9'))[None, :], np.array(to_rgb(COL[k]))[None, :])
+    fc = np.clip(base * sh[:, None] + 0.10 * (1 - sh[:, None]), 0, 1)
+    ec = np.clip(fc * 0.50, 0, 1)                            # mesh lines: half the brightness of the face
+    fig = plt.figure(figsize=(3, 3))
+    ax = fig.add_axes([0, 0, 1, 1], projection='3d'); ax.computed_zorder = False
+    ax.add_collection3d(Poly3DCollection(V, facecolors=fc, edgecolors=ec, linewidths=0.12, zorder=1))
+    if k / (2 * np.pi) >= 1:
+        P = ring(Xc, d['xs'], d['ys'], k / (2 * np.pi)); P = np.r_[P[:, 0], P[-1:, 1]]
+        ax.plot(P[:, 0], P[:, 1], P[:, 2], color='k', lw=1.1, ls=(0, (3, 2)), zorder=3)
+    P = ring(Xc, d['xs'], d['ys'], float(k)); P = np.r_[P[:, 0], P[-1:, 1]]
+    ax.plot(P[:, 0], P[:, 1], P[:, 2], color='#C62828', lw=1.3, zorder=3)
+    lo, hi = Xc.min(0), Xc.max(0); c = 0.5 * (lo + hi); half = 0.5 * (hi - lo).max()
+    ax.set_xlim(c[0] - half, c[0] + half); ax.set_ylim(c[1] - half, c[1] + half); ax.set_zlim(c[2] - half, c[2] + half)
+    ax.set_box_aspect((1, 1, 1)); ax.view_init(elev=elev, azim=azim); ax.set_axis_off()
+    fig.savefig(path, dpi=400, transparent=True); plt.close(fig)
+    from PIL import Image
+    im = Image.open(path); bb = im.getbbox()               # crop to the drawn pixels
+    im.crop(bb).save(path)
+
+
 def figure(emb, path):
+    from PIL import Image
     plt.rcParams.update({'font.size': 9, 'axes.labelsize': 9, 'axes.titlesize': 9, 'legend.fontsize': 8,
                          'xtick.labelsize': 7, 'ytick.labelsize': 7, 'axes.spines.top': False,
                          'axes.spines.right': False, 'savefig.dpi': 400, 'savefig.bbox': 'tight'})
     light = np.array([0.35, -0.55, 0.76]); light /= np.linalg.norm(light)
-    fig = plt.figure(figsize=(7.2, 2.7))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.3, 1.05, 0.8], wspace=0.0, left=0.0, right=0.70, bottom=0.03, top=0.90)
+    ims = {}
+    for k in (24, 14, 4):
+        tmp = Path(path).with_name(f'_render_k{k}.png'); render_cusp(emb[k], k, tmp, light)
+        ims[k] = np.asarray(Image.open(tmp)); tmp.unlink()
+    W, Hf = 6.5, 2.55                                       # printed at the text width (6.5 in)
+    fig = plt.figure(figsize=(W, Hf))
+    base_y, top_y, gap, lab_y = 0.20, 0.90, 0.012, 0.045    # common bottom line and label baseline
+    slots = {24: (0.000, 0.275), 14: (0.275, 0.235), 4: (0.510, 0.170)}
     for i, k in enumerate((24, 14, 4)):
-        d = emb[k]; Xc = centred(d['X'], d['ys']); V = Xc[d['tris']]
-        ax = fig.add_subplot(gs[0, i], projection='3d'); ax.computed_zorder = False
-        nrm = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
-        sh = 0.40 + 0.60 * np.abs(nrm @ light)
-        fc = np.clip(np.array(to_rgb(COL[k]))[None, :] * sh[:, None] + 0.12 * (1 - sh[:, None]), 0, 1)
-        ax.add_collection3d(Poly3DCollection(V, facecolors=fc, edgecolors=np.clip(fc * 0.72, 0, 1), linewidths=0.08, zorder=1))
-        if k / (2 * np.pi) >= 1:
-            ax.add_collection3d(Line3DCollection(ring(Xc, d['xs'], d['ys'], k / (2 * np.pi)), colors='k', linewidths=1.0,
-                                                 linestyles=(0, (3, 2)), zorder=3))
-        ax.add_collection3d(Line3DCollection(ring(Xc, d['xs'], d['ys'], d['ys'].max()), colors='#C62828', linewidths=1.1, zorder=3))
-        lo, hi = Xc.min(0), Xc.max(0); c = 0.5 * (lo + hi); half = 0.5 * (hi - lo).max()
-        ax.set_xlim(c[0] - half, c[0] + half); ax.set_ylim(c[1] - half, c[1] + half); ax.set_zlim(c[2] - half, c[2] + half)
-        ax.set_box_aspect((1, 1, 1), zoom=1.3 if k != 4 else 1.15); ax.view_init(elev=32, azim=-42); ax.set_axis_off()
-        ax.set_title(f'k = {k}', y=1.02)
-        ax.text2D(0.04, 0.98, 'abc'[i], transform=ax.transAxes, fontweight='bold', fontsize=10, va='bottom')
-    ax = fig.add_axes([0.785, 0.19, 0.205, 0.72])
+        x0, w = slots[k]; h_img, w_img = ims[k].shape[:2]
+        hfrac = min(top_y - base_y, (w - gap) * W / Hf * h_img / w_img)
+        wfrac = hfrac * Hf / W * w_img / h_img
+        ax = fig.add_axes([x0 + 0.5 * (w - wfrac), base_y, wfrac, hfrac]); ax.imshow(ims[k]); ax.set_axis_off()
+        fig.text(x0 + 0.5 * w, lab_y, f'k = {k}', ha='center', va='baseline', fontsize=9)
+        fig.text(x0 + 0.01, 0.95, 'abc'[i], fontweight='bold', fontsize=10, va='top')
+    ax = fig.add_axes([0.775, base_y, 0.215, top_y - base_y])
     for k, mk in ((24, 'o'), (14, 's'), (4, '^')):
-        r = ruffle(emb[k], k)
+        r = ruffle(emb[k], k); r = r[r[:, 0] >= 1 - 1e-9]
         ax.plot(r[:, 0], r[:, 1], marker=mk, ms=2.8, lw=0.9, color=COL[k], label=f'k = {k}')
     ax.axvline(2 * np.pi, color='k', lw=0.9, ls=(0, (3, 2)))
     ax.set_xscale('log'); ax.set_xticks([1, 2, 2 * np.pi, 10, 24]); ax.set_xticklabels(['1', '2', '2π', '10', '24'])
-    ax.minorticks_off(); ax.set_xlabel('horocycle length k/y'); ax.set_ylabel('ruffle amplitude')
+    ax.minorticks_off(); ax.set_ylabel('ruffle amplitude')
     ax.legend(frameon=False, loc='upper left', handlelength=1.4); ax.margins(0.04)
-    ax.text(-0.38, 1.02, 'd', transform=ax.transAxes, fontweight='bold', fontsize=10, va='bottom')
-    fig.savefig(path); plt.close(fig)
+    fig.text(0.775 + 0.1075, lab_y, 'horocycle length k/y', ha='center', va='baseline', fontsize=9)
+    fig.text(0.715, 0.95, 'd', fontweight='bold', fontsize=10, va='top')
+    fig.savefig(path, bbox_inches='tight', pad_inches=0.03); plt.close(fig)
 
 
 if __name__ == '__main__':
