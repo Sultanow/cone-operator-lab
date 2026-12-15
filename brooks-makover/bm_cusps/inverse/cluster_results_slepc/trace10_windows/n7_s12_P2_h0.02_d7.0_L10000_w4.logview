@@ -1,0 +1,158 @@
+****************************************************************************************************************************************************************
+***                                WIDEN YOUR WINDOW TO 160 CHARACTERS.  Use 'enscript -r -fCourier9' to print this document                                 ***
+****************************************************************************************************************************************************************
+
+------------------------------------------------------------------ PETSc Performance Summary: ------------------------------------------------------------------
+
+inverse/slepc_spectrum.py on a  named n12 with 60 processes, by esul01 on Tue Dec 15 14:10:43 2026
+Using 1 OpenMP threads
+Using PETSc Release Version 3.26.2, Nov 29, 2026
+
+                         Max       Max/Min     Avg       Total
+Time (sec):           7.796e+02     1.000   7.795e+02
+Objects:              0.000e+00     0.000   0.000e+00
+Flops:                6.932e+11     1.026   6.847e+11  4.108e+13
+Flops/sec:            8.892e+08     1.026   8.783e+08  5.270e+10
+MPI Msg Count:        9.870e+05     4.675   3.527e+05  2.116e+07
+MPI Msg Len (bytes):  3.870e+09     2.432   6.175e+03  1.307e+11
+MPI Reductions:       1.736e+04     1.000
+
+Flop counting convention: 1 flop = 1 real number operation of type (multiply/divide/add/subtract)
+                            e.g., VecAXPY() for real vectors of length N --> 2N flops
+                            and VecAXPY() for complex vectors of length N --> 8N flops
+
+Summary of Stages:   ----- Time ------  ----- Flop ------  --- Messages ---  -- Message Lengths --  -- Reductions --
+                        Avg     %Total     Avg     %Total    Count   %Total     Avg         %Total    Count   %Total
+ 0:      Main Stage: 7.7953e+02 100.0%  4.1079e+13 100.0%  2.116e+07 100.0%  6.175e+03      100.0%  1.735e+04  99.9%
+
+------------------------------------------------------------------------------------------------------------------------
+See the 'Profiling' chapter of the users' manual for details on interpreting output.
+Phase summary info:
+   Count: number of times phase was executed
+   Time and Flop: Max - maximum over all processes
+                  Ratio - ratio of maximum to minimum over all processes
+   Mess: number of messages sent
+   AvgLen: average message length (bytes)
+   Reduct: number of global reductions
+   Global: entire computation
+   Stage: stages of a computation. Set stages with PetscLogStagePush() and PetscLogStagePop().
+      %T - percent time in this phase         %F - percent flop in this phase
+      %M - percent messages in this phase     %L - percent message lengths in this phase
+      %R - percent reductions in this phase
+   Total Mflop/s: 1e-6 * (sum of flop over all processes)/(max time over all processes)
+------------------------------------------------------------------------------------------------------------------------
+Event                Count      Time (sec)     Flop                              --- Global ---  --- Stage ----  Total
+                   Max Ratio  Max     Ratio   Max  Ratio  Mess   AvgLen  Reduct  %T %F %M %L %R  %T %F %M %L %R Mflop/s
+------------------------------------------------------------------------------------------------------------------------
+
+--- Event Stage 0: Main Stage
+
+BuildTwoSided         66 1.0 3.0048e+01 2.6 0.00e+00 0.0 8.4e+03 4.0e+00 6.6e+01  3  0  0  0  0   3  0  0  0  0     0
+BuildTwoSidedF         2 1.0 3.9631e-02 2.1 0.00e+00 0.0 0.0e+00 0.0e+00 2.0e+00  0  0  0  0  0   0  0  0  0  0     0
+SFSetGraph            64 1.0 2.0382e-02 1.8 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+SFSetUp               64 1.0 3.0316e+01 2.6 0.00e+00 0.0 1.7e+04 7.7e+03 6.4e+01  3  0  0  0  0   3  0  0  0  0     0
+SFPack             25293 1.0 5.9236e-01 3.0 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+SFUnpack           25293 1.0 8.2903e-03 2.1 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+VecDot               144 1.1 1.2775e-01 3.4 1.45e+08 1.1 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0 66385
+VecNorm            16862 1.0 9.8629e+01 1.1 2.83e+08 1.0 0.0e+00 0.0e+00 1.7e+04 12  0  0  0 97  12  0  0  0 97   172
+VecCopy             8585 1.0 6.7604e-01 2.1 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+VecSet                 1 1.0 4.5721e-05 13.5 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+VecAXPY             8431 1.0 6.8545e-02 2.3 1.41e+08 1.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0 123720
+VecScatterBegin    25293 1.0 2.5148e+00 2.3 0.00e+00 0.0 2.1e+07 6.2e+03 0.0e+00  0  0 100 100  0   0  0 100 100  0     0
+VecScatterEnd      25293 1.0 7.5559e+01 1.1 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  9  0  0  0  0   9  0  0  0  0     0
+VecSetRandom           1 1.0 1.1304e-02 1.6 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+MatMult            18617 1.0 2.0069e+02 1.5 1.18e+11 1.0 2.1e+07 4.7e+03 0.0e+00 24 17 98 74  0  24 17 98 74  0 34512
+MatSolve             677 1.0 1.0489e+02 1.7 9.39e+10 1.0 0.0e+00 0.0e+00 0.0e+00 13 14  0  0  0  13 14  0  0  0 53265
+MatCholFctrSym         5 1.7 3.4108e+01 1.3 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  3  0  0  0  0   3  0  0  0  0     0
+MatCholFctrNum         6 1.5 5.9530e+01 1.4 1.02e+08 45.8 0.0e+00 0.0e+00 0.0e+00  7  0  0  0  0   7  0  0  0  0     4
+MatCopy                3 1.5 4.2346e-01 1.9 2.31e+07 2.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0  1666
+MatConvert             5 1.0 2.5656e-01 1.5 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+MatScale               2 2.0 9.4742e-03 4.5 1.16e+07 2.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0 37236
+MatAssemblyBegin      13 1.2 3.9665e-02 2.1 0.00e+00 0.0 0.0e+00 0.0e+00 2.0e+00  0  0  0  0  0   0  0  0  0  0     0
+MatAssemblyEnd        13 1.2 1.9273e+00 1.0 0.00e+00 0.0 9.8e+03 1.2e+03 2.0e+01  0  0  0  0  0   0  0  0  0  0     0
+MatGetRowIJ            1 1.0 3.4848e-02 2.5 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+MatCreateSubMats       2 1.0 3.2484e+00 1.0 0.00e+00 0.0 0.0e+00 0.0e+00 8.0e+00  0  0  0  0  0   0  0  0  0  0     0
+MatGetOrdering         1 1.0 5.4200e-01 1.2 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+MatZeroEntries         2 2.0 4.0365e-02 2.0 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+MatAXPY                7 1.4 5.4979e-01 1.7 4.64e+07 1.6 4.9e+03 1.2e+03 1.0e+01  0  0  0  0  0   0  0  0  0  0  3208
+MatRedundantMat        2 1.0 3.3499e+00 1.0 0.00e+00 0.0 0.0e+00 0.0e+00 8.0e+00  0  0  0  0  0   0  0  0  0  0     0
+PCSetUp                6 1.5 9.2744e+01 1.3 1.02e+08 45.8 0.0e+00 0.0e+00 0.0e+00 10  0  0  0  0  10  0  0  0  0     3
+PCApply              677 1.0 1.0489e+02 1.7 9.39e+10 1.0 0.0e+00 0.0e+00 0.0e+00 13 14  0  0  0  13 14  0  0  0 53264
+KSPSetUp               6 1.5 4.4800e-06 4.9 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+KSPSolve             677 1.0 1.0491e+02 1.7 9.39e+10 1.0 0.0e+00 0.0e+00 0.0e+00 13 14  0  0  0  13 14  0  0  0 53256
+EPSSetUp               1 1.0 4.5353e+01 1.0 3.57e+07 3.0 1.2e+02 6.0e+00 8.0e+00  6  0  0  0  0   6  0  0  0  0    16
+EPSSolve               1 1.0 5.1735e+02 1.0 6.89e+11 1.0 1.2e+02 6.0e+00 1.4e+01 66 99  0  0  0  66 99  0  0  0 78994
+STSetUp                2 1.0 3.9842e+01 1.2 1.21e+07 1.0 0.0e+00 0.0e+00 0.0e+00  5  0  0  0  0   5  0  0  0  0    18
+STComputeOperatr       2 1.0 1.6371e-01 1.5 1.16e+07 1.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0  4239
+STApply              677 1.0 1.1776e+02 1.7 1.01e+11 1.0 0.0e+00 0.0e+00 0.0e+00 14 15  0  0  0  14 15  0  0  0 51232
+STMatSolve           677 1.0 1.0492e+02 1.7 9.39e+10 1.0 0.0e+00 0.0e+00 0.0e+00 13 14  0  0  0  13 14  0  0  0 53250
+BVCreate               3 1.0 3.8610e+00 1.1 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+BVCopy              8585 1.0 7.0477e-01 2.0 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+BVMultVec            940 1.0 1.5212e+02 2.0 1.95e+11 1.0 0.0e+00 0.0e+00 0.0e+00 18 28  0  0  0  18 28  0  0  0 75186
+BVMultInPlace          3 1.0 6.9120e+00 1.4 1.87e+11 1.0 0.0e+00 0.0e+00 0.0e+00  1 27  0  0  0   1 27  0  0  0 1615498
+BVDotVec             940 1.0 1.6058e+02 1.9 2.06e+11 1.0 0.0e+00 0.0e+00 0.0e+00 19 29  0  0  0  19 29  0  0  0 75392
+BVOrthogonalizeV     534 1.0 3.1273e+02 2.0 4.01e+11 1.0 0.0e+00 0.0e+00 0.0e+00 37 57  0  0  0  37 57  0  0  0 75285
+BVScale              677 1.0 3.4965e-01 2.1 3.40e+08 1.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0 57967
+BVNormVec            144 1.1 2.5079e+00 2.4 1.74e+09 1.1 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0 40575
+BVSetRandom            1 1.0 1.1313e-02 1.6 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+BVMatMultVec         533 1.0 9.9803e+01 1.8 7.98e+10 1.0 0.0e+00 0.0e+00 0.0e+00 12 12  0  0  0  12 12  0  0  0 47711
+DSSolve                2 1.0 5.9694e-02 1.4 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+DSVectors            600 1.0 4.8489e-03 15.7 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+DSOther                5 1.0 6.8545e-03 7.8 0.00e+00 0.0 0.0e+00 0.0e+00 0.0e+00  0  0  0  0  0   0  0  0  0  0     0
+------------------------------------------------------------------------------------------------------------------------
+
+Object Type          Creations   Destructions. Reports information only for process 0.
+
+--- Event Stage 0: Main Stage
+
+           Container     1              1
+         PetscRandom     1              1
+           Index Set   135            135
+   Star Forest Graph    64             64
+              Vector    42             42
+              Matrix    54             54
+      Preconditioner     6              6
+       Krylov Solver     6              6
+          EPS Solver     2              2
+  Spectral Transform     2              2
+       Basis Vectors     6              6
+       Direct Solver     2              2
+              Region     2              2
+========================================================================================================================
+Average time to get PetscTime(): 3e-08
+Average time for MPI_Barrier(): 0.00878199
+Average time for zero size MPI_Send(): 0.000345863
+#PETSc Option Table entries:
+-eps_krylovschur_detect_zeros true # (source: code)
+-eps_krylovschur_nev 150 # (source: command line)
+-log_view :inverse/cluster_results_slepc/trace10_windows/n7_s12_P2_h0.02_d7.0_L10000_w4.logview # (source: command line)
+-mat_mumps_cntl_3 1e-12 # (source: code)
+-mat_mumps_icntl_13 1 # (source: code)
+-mat_mumps_icntl_14 60 # (source: command line)
+-mat_mumps_icntl_24 1 # (source: code)
+-options_left # (source: command line)
+-st_mat_mumps_icntl_14 60 # (source: command line)
+#End of PETSc Option Table entries
+Compiled without FORTRAN kernels
+Compiled with full precision matrices (default)
+sizeof(short) 2 sizeof(int) 4 sizeof(long) 8 sizeof(void*) 8 sizeof(PetscScalar) 8 sizeof(PetscInt) 4
+Configure options: AR=x86_64-conda-linux-gnu-ar CPP=x86_64-conda-linux-gnu-cpp RANLIB=x86_64-conda-linux-gnu-ranlib CC=mpicc CXX=mpicxx FC=mpifort CPPFLAGS="-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/esul01/envs/slepc/include" LDFLAGS="-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/esul01/envs/slepc/lib -Wl,-rpath-link,/home/esul01/envs/slepc/lib -L/home/esul01/envs/slepc/lib" --COPTFLAGS="-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/esul01/envs/slepc/include -fdebug-prefix-map=${PREFIX}=/usr/local/src/conda/petsc-3.26.2 -fdebug-prefix-map=/home/esul01/envs/slepc=/usr/local/src/conda-prefix -O3" --CXXOPTFLAGS="-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/esul01/envs/slepc/include -fdebug-prefix-map=${PREFIX}=/usr/local/src/conda/petsc-3.26.2 -fdebug-prefix-map=/home/esul01/envs/slepc=/usr/local/src/conda-prefix -O3" --FOPTFLAGS="-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/esul01/envs/slepc/include -I${PREFIX}/include -fdebug-prefix-map=${PREFIX}=/usr/local/src/conda/petsc-3.26.2 -fdebug-prefix-map=/home/esul01/envs/slepc=/usr/local/src/conda-prefix -O3" --CUDAOPTFLAGS=-O3 --with-clib-autodetect=0 --with-cxxlib-autodetect=0 --with-fortranlib-autodetect=0 --with-debugging=0 --with-blas-lib=libblas.so --with-lapack-lib=liblapack.so --with-yaml=1 --with-hdf5=1 --with-fftw=1 --with-hwloc=1 --with-openmp=1 --with-hypre=1 --with-metis=1 --with-mpi=1 --with-mumps=1 --with-parmetis=1 --with-pthread=1 --with-ptscotch=1 --with-shared-libraries --with-ssl=0 --with-scalapack=1 --with-superlu=1 --with-superlu_dist=1 --with-superlu_dist-include=/home/esul01/envs/slepc/include/superlu-dist --with-superlu_dist-lib=-lsuperlu_dist --with-suitesparse=1 --with-suitesparse-dir=/home/esul01/envs/slepc --with-x=0 --with-scalar-type=real   --with-cuda=0 --prefix=/home/esul01/envs/slepc
+-----------------------------------------
+Libraries compiled on 2026-12-03 14:15:19 on reproducible
+Machine characteristics: Linux-7.0.0-1018-aws-x86_64-with-glibc2.39
+Using PETSc directory: /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold
+Using PETSc arch: 
+-----------------------------------------
+
+Using C compiler: mpicc  -fPIC -Wall -Wwrite-strings -Wno-unknown-pragmas -Wno-lto-type-mismatch -Wno-stringop-overflow -fstack-protector -fvisibility=hidden -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/include -fdebug-prefix-map=${PREFIX}=/usr/local/src/conda/petsc-3.26.2 -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold=/usr/local/src/conda-prefix -O3 -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/include -fopenmp
+Using Fortran compiler: mpifort  -fPIC -Wall -ffree-line-length-none -ffree-line-length-0 -Wno-lto-type-mismatch -Wno-unused-dummy-argument -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/include -I${PREFIX}/include -fdebug-prefix-map=${PREFIX}=/usr/local/src/conda/petsc-3.26.2 -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold=/usr/local/src/conda-prefix -O3   -fopenmp -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/include -fopenmp
+-----------------------------------------
+
+Using include paths: -I/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/include -I/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/include/suitesparse -I/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/include/superlu-dist
+-----------------------------------------
+
+Using C linker: mpicc
+Using Fortran linker: mpifort
+Using libraries: -Wl,-rpath,/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/lib -L/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/lib -lpetsc -Wl,-rpath,/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/lib -L/home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_he637e41_1796307319/host_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold/lib -lHYPRE -lspqr -lumfpack -lklu -lcholmod -lamd -lfftw3_mpi -lfftw3 -lsmumps -ldmumps -lcmumps -lzmumps -lmumps_common -lpord -lpthread -lscalapack -lsuperlu_dist -lsuperlu -llapack -lblas -lptesmumps -lptscotchparmetisv3 -lptscotch -lptscotcherr -lesmumps -lscotch -lscotcherr -lhdf5_hl -lhdf5 -lparmetis -lmetis -lm -lyaml -lhwloc -lquadmath -ldl
+-----------------------------------------
+

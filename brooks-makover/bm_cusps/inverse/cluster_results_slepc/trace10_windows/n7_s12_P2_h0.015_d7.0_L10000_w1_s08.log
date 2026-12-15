@@ -1,0 +1,12 @@
+seed=12 h=0.015 T_ext=7 DOF=872547
+--------------------------------------------------------------------------
+prterun noticed that process rank 0 with PID 3745862 on node n11 exited on
+signal 9 (Killed).
+--------------------------------------------------------------------------
+seed=12 h=0.015 T_ext=7 DOF=872547
+--------------------------------------------------------------------------
+prterun noticed that process rank 0 with PID 3747157 on node n11 exited on
+signal 9 (Killed).
+--------------------------------------------------------------------------
+seed=12 h=0.015 T_ext=7 DOF=872547
+done: 149 eigenvalues in [333.325, 374.991], inertia 149 (parallel MUMPS: 149) -> certified=True, max residual 4.56e-14, 715 s

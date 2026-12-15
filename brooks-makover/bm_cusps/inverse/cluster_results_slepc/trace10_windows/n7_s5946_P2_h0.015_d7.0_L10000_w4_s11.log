@@ -1,0 +1,7 @@
+seed=5946 h=0.015 T_ext=7 DOF=872547
+--------------------------------------------------------------------------
+prterun noticed that process rank 0 with PID 3749560 on node n11 exited on
+signal 9 (Killed).
+--------------------------------------------------------------------------
+seed=5946 h=0.015 T_ext=7 DOF=872547
+done: 147 eigenvalues in [7958.43, 8000.1], inertia 147 (parallel MUMPS: 147) -> certified=True, max residual 6.24e-13, 1351 s

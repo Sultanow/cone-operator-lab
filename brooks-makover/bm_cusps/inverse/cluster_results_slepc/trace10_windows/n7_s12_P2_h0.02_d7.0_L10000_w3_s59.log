@@ -1,0 +1,2 @@
+seed=12 h=0.02 T_ext=7 DOF=502931
+done: 138 eigenvalues in [7458.33, 7500], inertia 138 (parallel MUMPS: 138) -> certified=True, max residual 9.23e-15, 495 s
