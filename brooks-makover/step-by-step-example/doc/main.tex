@@ -176,6 +176,24 @@ Panel~(b) unrolls the three cusp neighbourhoods. With $t=\log y$ and $u=(x-k/2)\
 \label{fig:fundamental-domain}
 \end{figure}
 
+\subsection*{2.3 The cusp neighbourhoods with their true metric}
+\label{sec:cusp-embedding}
+Figure~\ref{fig:genus3-3d} is exact only in its combinatorics. For the cusp neighbourhoods $\{y\ge1\}$ an embedding that respects the metric is within reach, and they matter: they carry area $24+14+4=42$ of the total $14\pi\approx43.98$. In the coordinates $t=\log y$ and $\theta=2\pi x/k$ the metric of a neighbourhood of width $k$ reads
+\[
+ ds^2=dt^2+R(t)^2\,d\theta^2,\qquad R(t)=\frac{k\,e^{-t}}{2\pi}=\frac{k}{2\pi y}.
+\]
+On a surface of revolution, $R$ would be the radius of the horocycle at height $y$ and $t$ the arclength along the meridian, which requires $|R'(t)|\le1$. Since $R'=-R$, this means $k/y\le2\pi$: a horocycle longer than $2\pi$ cannot be a round circle of such a surface. This is why Beltrami's pseudosphere ends at a rim of circumference $2\pi$, while his paper models continue beyond it by ruffling \cite[p.~2]{Lander2026}. In the example, the $k=4$ neighbourhood can therefore be a piece of the pseudosphere throughout, whereas those with $k=14$ and $k=24$ cannot be surfaces of revolution below $y=14/2\pi\approx2.23$ and $y=24/2\pi\approx3.82$.
+
+To see what they look like instead, we applied the mesh embedding of Lander et al.: a triangulation receives the hyperbolic lengths of its edges as rest lengths of a spring energy with short-range repulsion, which is minimized from a convenient start \cite[p.~4]{Lander2026}. Each neighbourhood, truncated at $y=k$ (horocycle length $1$, as in Sec.~3.1), is triangulated with edges of hyperbolic length about $0.1$; every target is the exact distance in the upper half-plane, and the start is the flat annulus or pseudosphere with the true ring radii. Springs alone absorb the excess length in crumples at the scale of the mesh (median angle between neighbouring triangles $12^\circ$--$17^\circ$ for $k=14,24$). Additional springs across each edge, the analogue of the bend springs used there for quad meshes \cite[p.~4]{Lander2026} and again with exact hyperbolic targets, smooth this to about $6^\circ$. The final edge lengths deviate from their targets by an rms of $0.02\%$ for $k=14$ and $4$, and of $0.2\%$ for $k=24$ (at most $5\%$).
+
+Figure~\ref{fig:cusp-embedding} shows the result. The threshold appears where the computation above puts it: for $k=14$ the ruffles start at the horocycle of length $2\pi$, and their amplitude grows with the length, while the $k=4$ neighbourhood stays a pseudosphere. For $k=24$ the large frill also bends the adjacent part of the horn. This is allowed: below $2\pi$ round rings are possible, not required, and the embedding is a local minimum of the energy, not a unique shape. Unlike Figure~\ref{fig:genus3-3d}, the picture shows hyperbolic lengths; but it shows the three neighbourhoods separately, without the core of area $14(\pi-3)\approx1.98$ that connects them.
+\begin{figure}[htbp]
+\centering
+\IfFileExists{figures/cusp_neighbourhoods_mesh_embedding.png}{\includegraphics[width=\textwidth]{figures/cusp_neighbourhoods_mesh_embedding.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/cusp_neighbourhoods_mesh_embedding.png}}}}}
+\caption{The three cusp neighbourhoods $1\le y\le k$ of the worked example, embedded in $\mathbb R^3$ with their hyperbolic metric by mesh embedding \cite{Lander2026}: (a) $k=24$, (b) $k=14$, (c) $k=4$, each at its own scale and in the cusp colours of Figures~\ref{fig:genus3-3d} and~\ref{fig:fundamental-domain}. Black ring: horocycle of length $2\pi$ ($y=k/2\pi$); red: truncation horocycle $y=k$ (length $1$). (d) Ruffle amplitude of each horocycle, the rms distance of its vertices from their best-fitting plane divided by their mean distance from its centre, against its length $k/y$; dashed: $2\pi$.}
+\label{fig:cusp-embedding}
+\end{figure}
+
 \section{Step 3: the cusped spectral problem}
 A complete finite-area cusped hyperbolic surface does \emph{not} have the spectral structure of a compact surface: the absolutely continuous spectrum is $[1/4,\infty)$, with discrete spectrum in $[0,\infty)$ \cite[p.~18, Thm.~3.5]{Borthwick2012Hyperbolic}; below $1/4$ there are finitely many $L^2$ eigenvalues (including the zero mode), and embedded eigenvalues may occur above it \cite[Sec.~1, advance-access pp.~3--4; Sec.~6.3, p.~18]{LevitinStrohmaier2021}. Embedded eigenvalues come from cusp forms, whereas an eigenvalue below $1/4$ need not \cite[p.~20, Sec.~4.1]{Borthwick2012Hyperbolic}.  Therefore the natural low-energy question is:
 \begin{quote}
@@ -836,6 +854,10 @@ s = BMSurface.random(7, np.random.default_rng(12))
 assert sorted(s.k) == [4, 14, 24] and s.g == 3
 print(cycle_and_length_features(s, W=8))
 \end{verbatim}
+The mesh embedding of Sec.~2.3 needs only NumPy, SciPy and Matplotlib (about five minutes); from \texttt{brooks-makover/step-by-step-example/vis3d/cusp\_mesh\_embedding}:
+\begin{verbatim}
+python cusp_mesh_embedding.py   # figure, one OBJ mesh per cusp
+\end{verbatim}
 The relative experiment uses the additive \texttt{bm\_inverse\_relative\_v0.1} package with v0.4.5. From \texttt{bm\_cusps}, the saved spectra reproduce the finest pilot estimate without rerunning FEM:
 \begin{verbatim}
 python inverse/test_decoder.py
@@ -894,6 +916,7 @@ Result & Repository location\\
 Ribbon graph and multigraph picture (Fig.~\ref{fig:ribbon-graph}) & Script: \path|step-by-step-example/make_figures.py|\newline Figure: \path|step-by-step-example/ribbon_graph.png|\\\addlinespace[2pt]
 Three-dimensional cusp funnels (Fig.~\ref{fig:genus3-3d}) & Script: \path|step-by-step-example/vis3d/cusp_funnels/run_all.py|\newline Mesh: \path|genus3_cusp_funnels.obj|, \path|genus3_cusp_funnels.stl|\\\addlinespace[2pt]
 Fundamental domain in the Poincar\'e disk (Fig.~\ref{fig:fundamental-domain}) & Script: \path|step-by-step-example/fundamental_domain/fundamental_domain.py|\newline Figure: \path|step-by-step-example/fundamental_domain/genus3_fundamental_domain.pdf|\\\addlinespace[2pt]
+Cusp neighbourhoods with their metric (Sec.~2.3, Fig.~\ref{fig:cusp-embedding}) & Script: \path|step-by-step-example/vis3d/cusp_mesh_embedding/cusp_mesh_embedding.py|\newline Meshes: \path|cusp_k24.obj|, \path|cusp_k14.obj|, \path|cusp_k4.obj|\newline Figure: \path|cusp_neighbourhoods_mesh_embedding.png|\\\addlinespace[2pt]
 Refinement of the cusped and compact problems (Secs.~3--5, Fig.~\ref{fig:convergence}) & Script: \path|step-by-step-example/make_figures.py| (pilot values, see the numerical-status note)\newline Figure: \path|step-by-step-example/convergence.png|\\\addlinespace[2pt]
 Heat trace, Hodge check, polyhedral test, blind genus (Secs.~6.1a--6.1d) & Script: \path|inverse/limits/pencil_checks.py|\newline Spectra: \path|inverse/limits/compact_s12_h0.08_neig400.json|, \path|compact_s12_h0.06_neig400.json|\\\addlinespace[2pt]
 Ribbon-word enumeration and trace multiplicities (Sec.~6.2) & Script: \path|inverse/limits/ribbon.py|\\\addlinespace[2pt]
