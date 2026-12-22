@@ -255,7 +255,7 @@ Evaluated: $`D(t)=H_N(t)+(a/t)e^{-t\lambda_N}-a/t`$ and $`g_H=1-3(D-at/15)`$, wi
 | 0.200 | 41.4 | 2.958 | 2.874 | 2.882 | 2.841 |
 | 0.300 | 62.2 | 2.661 | 2.617 | 2.621 | 2.594 |
 
-With $N=1000$ the extrapolated values change by less than $`10^{-6}`$ for $t\ge0.075$. For $t=0.05$–$0.10$ the extrapolated constant gives $g=3$ to within 0.041, that is $\chi/6$ to within 0.014. A single mesh is far off: **mesh error limits the estimator, not $N$.**
+With $N=1000$ the extrapolated values change by less than $`10^{-6}`$ for $t\ge0.075$. For $0.05\le t\le0.10$ the extrapolated constant gives $g=3$ to within 0.041, that is $\chi/6$ to within 0.014. A single mesh is far off: **mesh error limits the estimator, not $N$.**
 
 *Area heard* replaces the area by the Weyl slope $a_W=1.9975$ of the same spectrum and thus uses the scalar spectrum alone. It still rounds to 3, but 0.08–0.14 low for $t\le0.15$ (2.83–2.92 for $N=400$–1000, down to 2.71 for $N=200$), because the slope error enters divided by $t$. Fitting $a$ together with the constant is unstable: over three windows, two models and $N=200$–1000, $g$ ranges from 1.44 to 4.09 on single meshes and from 3.35 to 4.09 after extrapolation, although the fitted $a$ stays within 2 % of 2. A blind heat-trace genus needs more accurate eigenvalues, not more of them. In general, report $`\hat c_0(N,h,t_{\min},t_{\max})`$ with its parameters, never just a rounded genus.
 
@@ -342,16 +342,16 @@ Nine primitive unoriented geodesics below the cutoff. (The count of nonsimple wa
 Write $`\ell(m)=2\,\mathrm{arcosh}(m/2)`$ for integer trace $m\ge3$; the next possible length is $\ell(4)=2.6339157938\ldots$ With $`r_j=\sqrt{\lambda_j-1/4}`$ and $g_h$ the Fourier transform of the test function $h_f$, the hyperbolic side of the trace formula, over primitive unoriented geodesics, is
 
 ```math
-H_X(h_f)=\sum_{\gamma\ \rm prim.}\sum_{q\ge1}\frac{\ell_\gamma\,g_h(q\ell_\gamma)}{\sinh(q\ell_\gamma/2)}. \tag{1}
+H_X(h_f)=\sum_{\gamma\ \rm prim.}\sum_{q\ge1}\frac{\ell_\gamma\,g_h(q\ell_\gamma)}{\sinh(q\ell_\gamma/2)}.\qquad\text{(1)}
 ```
 
 For cusped surfaces the formula also contains cusp terms, the scattering determinant and a threshold term, so discrete eigenvalues alone cannot be inserted. **Trick:** compare with a reference surface $R$ of equal area and matched cusp collars, both truncated at corresponding horocycles with Dirichlet conditions. If $g_h$ is supported in $[-T,T]$ and the collars extend inward from the cut to a depth $\delta>T$, finite propagation speed makes identity, parabolic, boundary and tail terms cancel:
 
 ```math
-D_{h_f}:=\sum_jh_f\Bigl(\sqrt{\lambda_j^{S,D}-\tfrac14}\Bigr)-\sum_jh_f\Bigl(\sqrt{\lambda_j^{R,D}-\tfrac14}\Bigr)=H_S(h_f)-H_R(h_f). \tag{2}
+D_{h_f}:=\sum_jh_f\Bigl(\sqrt{\lambda_j^{S,D}-\tfrac14}\Bigr)-\sum_jh_f\Bigl(\sqrt{\lambda_j^{R,D}-\tfrac14}\Bigr)=H_S(h_f)-H_R(h_f).\qquad\text{(2)}
 ```
 
-*Why $\delta>T$ is enough.* Let $`A=\sqrt{\Delta-1/4}`$. From $`\cos(tA)=2\cos^2(tA/2)-1`$ and self-adjointness, for test functions $\phi,\psi$ near a point $x$,
+**Why a depth of more than** $T$ **is enough.** Let $`A=\sqrt{\Delta-1/4}`$. From $`\cos(tA)=2\cos^2(tA/2)-1`$ and self-adjointness, for test functions $\phi,\psi$ near a point $x$,
 
 ```math
 \langle\cos(tA)\phi,\psi\rangle=2\bigl\langle\cos(\tfrac t2A)\phi,\cos(\tfrac t2A)\psi\bigr\rangle-\langle\phi,\psi\rangle .
@@ -364,13 +364,13 @@ This is a locality-based derivation, first for smooth compactly supported tests,
 **Isolate trace 3.** Convolve the indicator of $[-a,a]$ with $p\ge4$ normalized indicators of $[-b/p,b/p]$:
 
 ```math
-h_f(r)=2a\,\mathrm{sinc}(ar)\,\mathrm{sinc}^p(br/p),\qquad \mathrm{supp}\,g_h=[-a-b,a+b]. \tag{3}
+h_f(r)=2a\,\mathrm{sinc}(ar)\,\mathrm{sinc}^p(br/p),\qquad \mathrm{supp}\,g_h=[-a-b,a+b].\qquad\text{(3)}
 ```
 
 With $\ell(3)\lt T=a+b\lt\ell(4)$ only trace-3 geodesics survive ($2\ell(3)>T$ as well), and
 
 ```math
-D_{h_f}=\bigl(C_2^{\rm hyp}(S)-C_2^{\rm hyp}(R)\bigr)\,w,\qquad w=\frac{\ell(3)\,g_h(\ell(3))}{\sinh(\ell(3)/2)}. \tag{4}
+D_{h_f}=\bigl(C_2^{\rm hyp}(S)-C_2^{\rm hyp}(R)\bigr)\,w,\qquad w=\frac{\ell(3)\,g_h(\ell(3))}{\sinh(\ell(3)/2)}.\qquad\text{(4)}
 ```
 
 $(a,b,p)=(1.8,0.75,4)$ gives $T=2.55$ and $w=0.4972325992250564$, without fitting any count. Eigenvalues below $1/4$ enter through imaginary $r_j$.
@@ -388,7 +388,7 @@ $(a,b,p)=(1.8,0.75,4)$ gives $T=2.55$ and $w=0.4972325992250564$, without fittin
 | 10504 | 0.08 | 5.5 | 1000 | 0.000099 | −0.003730 | 0 |
 | 10504 | 0.06 | 5.5 | 2000 | −0.000898 | −0.000135 | 0 |
 
-*Raw* uses the smaller spectral endpoint of the pair as cutoff, *$`r_{\max}=12`$* a fixed one. All eight round correctly (they share one reference, so they are not eight independent samples). Largest relative eigenpair residual: $`8.24\times10^{-9}`$ at standard depth, $`1.66\times10^{-7}`$ at depth 7; residuals do not bound the discretization error.
+The column *Raw estimate* uses the smaller spectral endpoint of the pair as cutoff, the column $`r_{\max}=12`$ a fixed one. All eight round correctly (they share one reference, so they are not eight independent samples). Largest relative eigenpair residual: $`8.24\times10^{-9}`$ at standard depth, $`1.66\times10^{-7}`$ at depth 7; residuals do not bound the discretization error.
 
 ![Mesh refinement of the relative decoder](doc/figures/relative_decoder_convergence.png)
 
