@@ -1,6 +1,6 @@
 # Can you hear a graph? The round trip in Java 28
 
-Companion code to the JAVAPRO article *Can You Hear a Graph? Java 28 Listens to 70,000 Frequencies*. Pure Java, no libraries, no build tool. The mathematics is explained step by step [one folder up](../README.md).
+Companion code to the article *Can You Hear a Graph? Java 28 Listens to 70,000 Frequencies* (German: *Kann man einen Graphen hören? Java 28 lauscht 70.000 Frequenzen*), written for JAVAPRO. Pure Java, no libraries, no build tool. The mathematics is explained step by step [one folder up](../README.md).
 
 ![Genus-3 surface with three cusps, path traced in Java](images/surface.png)
 
@@ -18,7 +18,7 @@ java @java28.args src/HearTheGraph.java flight      # images/flight/*.png: one l
 java @java28.args src/HearTheGraph.java bench       # the measurements below
 ```
 
-In PowerShell, put the argument file in quotes: `java "@java28.args" src/HearTheGraph.java`.
+In PowerShell, put the argument file in quotes: `java "@java28.args" src/HearTheGraph.java`. With `-Dlang=de` before the file name, the chart is labelled in German and saved as [`echogram_de.png`](images/echogram_de.png).
 
 The spectra are read from [`../../bm_cusps/inverse/cluster_results_slepc`](../../bm_cusps/inverse/cluster_results_slepc); another folder can be set with `-Dspectra=...` before the file name.
 
@@ -81,7 +81,7 @@ Top: the sound of the unknown surface as a function of time. A closed loop of le
 | [`EchoChart.java`](src/EchoChart.java) | the chart above | Java2D |
 | [`Bench.java`](src/Bench.java) | the measurements | |
 | [`data/surface.obj`](data/surface.obj) | the surface with seams, cusps and shortest loops | made by [`tools/export_surface.py`](tools/export_surface.py) |
-| [`tools/echo_check.py`](tools/echo_check.py) | independent check of the readout in NumPy, plus controls on other graphs | |
+| [`tools/echo_check.py`](tools/echo_check.py) | independent check of the readout in NumPy; the full Python version with graph search is [`gaussian_echo.py`](../../bm_cusps/inverse/limits/gaussian_echo.py) | |
 
 ## Measurements
 
@@ -117,6 +117,6 @@ For eigenvalues λ = 1/4 + r² and a blur ε = 0.035 the program sums
 E(t)=\frac{2\varepsilon\sqrt{2\pi}\,\sinh(t/2)}{t}\Bigl[\sum_j\cos(r_jt)\,e^{-\varepsilon^2r_j^2/2}\Big|_{\text{unknown}}-\sum_j\cos(r_jt)\,e^{-\varepsilon^2r_j^2/2}\Big|_{\text{reference}}\Bigr]+\text{known echoes of the reference}.
 ```
 
-By Selberg's trace formula, $`E`$ is a sum of bells at the lengths $`2\,\mathrm{arcosh}(m/2)`$ of closed loops, with height one per loop and $`1/q`$ for its $`q`$-th lap. The horns contribute equally on both sides and cancel. Details, controls and limits: [section 6.8](../README.md#68-after-the-paper-the-echoes-single-out-the-graph).
+By Selberg's trace formula, $`E`$ is a sum of bells at the lengths $`2\,\mathrm{arcosh}(m/2)`$ of closed loops, with height one per loop and $`1/q`$ for its $`q`$-th lap. The horns contribute equally on both sides and cancel. Details, controls and limits: [section 6.8](../README.md#68-gaussian-echoes-single-out-the-graph).
 
 This is numerical evidence for one graph, not a proof. 96 percent of the 44,105 graphs (42,527) are determined by the same 16 numbers up to mirror image, but for 28 nodes there are pairs that no such method can separate ([section 6.4](../README.md#64-what-cannot-be-heard-the-ribbon-graph-itself)).

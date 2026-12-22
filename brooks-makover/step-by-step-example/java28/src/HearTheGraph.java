@@ -70,7 +70,7 @@ void listen() throws Exception {
 
     double from = 1.62, step = 0.005;
     double[] curve = Echo.echogram(unknown, reference, known, from, step, 843);
-    save(EchoChart.draw(curve, from, step, heard, remaining), "echogram.png");
+    save(EchoChart.draw(curve, from, step, heard, remaining), "de".equals(System.getProperty("lang")) ? "echogram_de.png" : "echogram.png");
 }
 
 long lap(String what, long since) {

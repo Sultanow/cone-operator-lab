@@ -25,8 +25,8 @@ One small example, all the way round: from a ribbon graph to a cusped hyperbolic
 | Is $b_1=2g$ confirmed independently? | Yes: cellular and finite-element Hodge Laplacians both give $b_1=6$ | [6.1b](#61b-hodge-laplacian-an-exact-topological-cross-check) |
 | Can the two shortest loops be heard? | Yes: 2.034 on the finest mesh, 1.997 extrapolated, truth 2 | [6.3](#63-hear-the-two-cycles-a-relative-selberg-filter) |
 | Can the graph be heard in general? | No: an explicit Sunada pair with $n=14$ | [6.4](#64-what-cannot-be-heard-the-ribbon-graph-itself) |
-| How many loop counts can be recovered? | Paper: all up to trace 10 (length ≤ 4.58) from certified spectra up to $r=100$ | [6.7](#67-certified-spectra-up-to-r--100) |
-| **New, after the paper:** can *this* graph be heard? | Yes, numerically: a Gaussian readout of the same spectra gives every count up to trace 18, and only this graph and its mirror image fit | [6.8](#68-after-the-paper-the-echoes-single-out-the-graph) |
+| How many loop counts do the dual filters recover? | All up to trace 10 (length ≤ 4.58) from certified spectra up to $r=100$ | [6.7](#67-certified-spectra-up-to-r--100) |
+| **Can *this* graph be heard?** | **Yes, numerically:** a Gaussian window on the same spectra gives every count up to trace 18, and of the 44,105 graphs with the same cusps only this one and its mirror image fit | [6.8](#68-gaussian-echoes-single-out-the-graph) |
 
 **Numerical status.** Combinatorial identities are exact. Spectral and uniformization results are numerical. The values in Steps 3–5 and 6.1 are the native JSON output of the archived v0.4.5 package with Shewchuk's `triangle` mesher for $(n,\mathrm{seed})=(7,12)$, $L_0=1$, $`T_{\rm ext}=5`$, $W=8$, $h=0.12, 0.10, 0.08, 0.06$. They replace an earlier pilot with a Delaunay fallback for the central polygons; the two differ from the fifth significant digit on. The relative Dirichlet experiment (6.3) and the certified spectra (6.7) use separate sets of spectra.
 
@@ -345,11 +345,19 @@ Write $`\ell(m)=2\,\mathrm{arcosh}(m/2)`$ for integer trace $m\ge3$; the next po
 H_X(h_f)=\sum_{\gamma\ \rm prim.}\sum_{q\ge1}\frac{\ell_\gamma\,g_h(q\ell_\gamma)}{\sinh(q\ell_\gamma/2)}. \tag{1}
 ```
 
-For cusped surfaces the formula also contains cusp terms, the scattering determinant and a threshold term, so discrete eigenvalues alone cannot be inserted. **Trick:** compare with a reference surface $R$ of equal area and matched cusp collars, both truncated at corresponding horocycles with Dirichlet conditions. If $g_h$ is supported in $[-T,T]$ and the collars extend inward by more than $2T$, finite propagation speed makes identity, parabolic, boundary and tail terms cancel:
+For cusped surfaces the formula also contains cusp terms, the scattering determinant and a threshold term, so discrete eigenvalues alone cannot be inserted. **Trick:** compare with a reference surface $R$ of equal area and matched cusp collars, both truncated at corresponding horocycles with Dirichlet conditions. If $g_h$ is supported in $[-T,T]$ and the collars extend inward from the cut to a depth $\delta>T$, finite propagation speed makes identity, parabolic, boundary and tail terms cancel:
 
 ```math
 D_{h_f}:=\sum_jh_f\Bigl(\sqrt{\lambda_j^{S,D}-\tfrac14}\Bigr)-\sum_jh_f\Bigl(\sqrt{\lambda_j^{R,D}-\tfrac14}\Bigr)=H_S(h_f)-H_R(h_f). \tag{2}
 ```
+
+*Why $\delta>T$ is enough.* Let $`A=\sqrt{\Delta-1/4}`$. From $`\cos(tA)=2\cos^2(tA/2)-1`$ and self-adjointness, for test functions $\phi,\psi$ near a point $x$,
+
+```math
+\langle\cos(tA)\phi,\psi\rangle=2\bigl\langle\cos(\tfrac t2A)\phi,\cos(\tfrac t2A)\psi\bigr\rangle-\langle\phi,\psi\rangle .
+```
+
+Both factors on the right live within distance $T/2$ of $x$, so the diagonal kernel at $x$ sees no farther than that: a wave that is back at $x$ by time $T$ has gone at most $T/2$ away. Points farther than $T/2$ from the cut do not see it and behave as on the complete surface. Points closer than $\delta-T/2$ to the cut see only the collar, where $S$ and $R$ agree, and cancel. For $\delta>T$ every point is of at least one kind.
 
 This is a locality-based derivation, first for smooth compactly supported tests, then by approximation; the full-spectrum identity still merits independent mathematical review.
 
@@ -445,7 +453,7 @@ For $`m\in\{3,4,5,9\}`$ the word is unique: $c_3$ counts mixed-turn double edges
 | Lengths up to $\ell(M)$ | 3.85 | 4.13 | 4.59 | 5.12 | 5.99 | 6.51 |
 | Other graphs with equal data | 560 | 130 | 10 | 0.9 | 0.2 | none found (< 0.04) |
 
-A typical $n=7$ graph is singled out, up to mirror image, from about trace 13. This describes typical surfaces and is not a theorem.
+A typical $n=7$ graph is singled out, up to mirror image, from about trace 13. This describes typical surfaces and is not a theorem. For the cusps of our example, 6.8 replaces the sample by a complete enumeration.
 
 ### 6.5 Dual Selberg filters and an error budget
 
@@ -570,18 +578,20 @@ Filters for $h=0.015$, $`r_{\max}=100`$, parameters fixed before the run (blind 
 
 **All primitive multiplicities up to trace 10 are recovered**, i.e. those of all closed geodesics of length at most $\ell(10)=4.585$; trace 11 fails, as predicted. At trace 10 the observed errors lie far below the predicted 1.03 (of which 0.71 is the common shift, removed by the correction, 0.07 the cutoff, 0.74 the non-common part modelled at 2 % where 0.3–0.4 % was measured). One correct rounding at trace 10 is evidence, not a guarantee.
 
-### 6.8 After the paper: the echoes single out the graph
+The supports reach $T=4.58$ at trace 9 and $T=4.95$ at trace 11. Both lie below the smallest collar depth $`\log4+T_{\rm ext}`$ (8.39 for $`T_{\rm ext}=7`$, 6.89 for 5.5), as (2) requires. That these filters stop at trace 10 is a limit of the filters, not of the spectra: see 6.8.
 
-*New in December 2026, not part of the paper. Code: [`java28/`](java28), cross-check in NumPy: [`java28/tools/echo_check.py`](java28/tools/echo_check.py).*
+### 6.8 Gaussian echoes single out the graph
 
-The dual filters of 6.5–6.7 have compact support just beyond the target length, and that is what limits them: at trace 11 they amplify the largest eigenvalues, where the mesh error sits. A plain Gaussian window does not. For a time $t$ and a blur $\varepsilon$ take
+*Code: [`gaussian_echo.py`](../bm_cusps/inverse/limits/gaussian_echo.py) for every number of this section, and independently in Java 28: [`java28/`](java28).*
+
+The dual filters stop at trace 10 because of how they are designed. The design avoids large $r$, where the assumed eigenvalue errors are largest. To separate neighbouring lengths without high frequencies it needs large weights that nearly cancel: up to 731 at trace 10 and $`2.1\times10^4`$ at trace 11. That amplifies small errors. A Gaussian window also uses the high frequencies, and its weights stay below 0.2. For a time $t$ and a blur $\varepsilon$ take
 
 ```math
 h_t(r)=\cos(rt)\,e^{-\varepsilon^2r^2/2},\qquad
 E(t)=\frac{2\varepsilon\sqrt{2\pi}\,\sinh(t/2)}{t}\Bigl[\sum_jh_t(r_j^S)-\sum_jh_t(r_j^R)\Bigr].
 ```
 
-By (2), $E(t)$ is a sum of bells of width $\varepsilon$ at the lengths $`q\,\ell(m)`$, and the bell at $\ell(m)$ has height $`c_m(S)-c_m(R)`$ plus $1/q$ for every $q$-fold lap of a shorter loop (trace 7 is the second lap of trace 3, trace 18 its third). With $\varepsilon=0.035$, the certified P2 spectra at $h=0.015$ (35,029 and 35,028 eigenvalues), **one mesh, no extrapolation, no shift correction**, and the known counts of the reference added back:
+By (2), $E(t)$ is a sum of bells of width $\varepsilon$ at the lengths $`q\,\ell(m)`$, and the bell at $\ell(m)$ has height $`c_m(S)-c_m(R)`$ plus $1/q$ for every $q$-fold lap of a shorter loop (trace 7 is the second lap of trace 3, trace 18 its third, trace 14 the second of trace 4). With $\varepsilon=0.035$, the certified P2 spectra at $h=0.015$ (35,029 and 35,028 eigenvalues), **one mesh, no extrapolation, no shift correction**, and the known counts of the reference added back:
 
 | Trace | $\ell(m)$ | Echo strength | Loops heard | True | Graphs left |
 |---:|---:|---:|---:|---:|---:|
@@ -605,13 +615,37 @@ By (2), $E(t)$ is a sum of bells of width $\varepsilon$ at the lengths $`q\,\ell
 
 ![Echogram and remaining graphs](java28/images/echogram.png)
 
-**The last column answers the title question for this graph.** There are 44,105 connected cubic ribbon graphs with 14 vertices and cusp widths (24, 14, 4), up to isomorphism, 97 of them with a symmetry of order two. [`Detective.java`](java28/src/Detective.java) enumerates them all by filling in $\tau$ for the fixed face permutation. Exactly two of them have the loop counts heard up to trace 18: the graph of Step 1 and its mirror image, which no spectrum can tell apart. The count was checked by sampling: 8,461 hits among $6\times10^6$ random pairings give a mass $`\sum1/|\mathrm{Aut}|`$ of $44{,}350\pm480$, against 44,056.5 enumerated. The graph is not a lucky case: 42,527 of the 44,105 graphs (96 %) are determined by the same 16 counts, up to mirror image.
+The heights are never off by more than 0.061. **The last column answers the title question for this graph.** There are 44,105 connected cubic ribbon graphs with 14 vertices and cusp widths (24, 14, 4), up to isomorphism, 97 of them with a symmetry of order two. Both programs enumerate them all by filling in $\tau$ for the fixed face permutation (Java: [`Detective.java`](java28/src/Detective.java)). Exactly two of them have the loop counts heard up to trace 18: the graph of Step 1 and its mirror image, which no spectrum can tell apart. The count was checked by sampling: 8,439 hits among $6\times10^6$ random pairings give a mass $`\sum1/|\mathrm{Aut}|`$ of $44{,}232\pm481$, against 44,056.5 enumerated.
 
-**How far does it reach?** Least squares on the bells instead of reading single heights gives all counts up to trace 40 on the mesh $h=0.015$ and up to trace 44 after Richardson extrapolation of the eigenvalues, for $\varepsilon=0.03, 0.035, 0.04$. As controls, the coarse P1 spectra of 6.3 ($h=0.06$, 2,000 eigenvalues) give all counts of traces 3–10 correctly for seeds 12, 457 and 10504.
+The graph is not a lucky case. Share of the 44,105 graphs that are determined, up to mirror image, by their exact counts up to trace $M$:
 
-**What this does and does not show.** It is numerical evidence that these spectra determine this graph among all graphs with the same cusps, given a reference surface with known wiring. It is not a proof, and 6.4 still holds: for $n=14$ there are pairs that nobody can separate. The Gaussian has no compact support, so (2) holds up to its tail beyond the collar, which is negligible here (smallest collar depth 8.386, largest time used 7.7).
+| $M$ | 7 | 8 | 10 | 13 | 15 | 18 | 20 | 22 | 26 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Share | 1.1 % | 5.4 % | 40.8 % | 83.8 % | 91.5 % | **96.4 %** | 97.7 % | 98.7 % | 99.3 % |
 
-**A note on the collar condition.** The derivation in 6.3 asks for collars deeper than $2T$. For the filters of 6.7 with $T$ close to $\ell(m+1)$, $2T$ exceeds the smallest collar depth 8.386 from trace 8 on. The weaker condition *depth* $>T$ is enough: since $`\cos(tA)=2\cos^2(tA/2)-1`$ with $`A=\sqrt{\Delta-1/4}`$, the diagonal of the wave kernel at a point depends only on the ball of radius $t/2$ around it. Points closer than $T/2$ to the cut see only the collar and cancel, all others do not see the cut.
+**How far does it reach?** Reading single heights needs $\varepsilon$ small against the spacing of the lengths ($`\ell(19)-\ell(18)=0.11`$). A linear least-squares fit of all bells to the curve separates them better. Last trace up to which every count is right (heights read up to trace 24, fit up to trace 44, so these are the largest possible entries):
+
+| Spectra | $\varepsilon$ | Heights read off | Least squares |
+|---|---|---|---|
+| $r\le100$, $h=0.015$ | 0.03, 0.035, 0.04, 0.05 | 24, 23, 22, 17 | 42, 41, 40, 37 |
+| $r\le100$, $h=0.02$ | same | 24, 24, 23, 17 | 33, 32, 32, 36 |
+| $r\le100$, Richardson over both | same | 24, 23, 22, 17 | 44, 44, 44, 44 |
+| $r\le50$, $h=0.025$ | 0.05, 0.06, 0.07, 0.08 | 17, 15, 11, 11 | 27, 28, 34, 27 |
+| $r\le50$, Richardson over $h=0.03, 0.025$ | same | 17, 15, 11, 11 | 28, 29, 30, 35 |
+
+With least squares every setting gives all counts up to trace 18, and thus the graph. About 9,000 eigenvalues per surface ($r\le50$) are already enough.
+
+**Controls.** The coarse P1 spectra of 6.3 ($h=0.06$, 2,000 eigenvalues, common shift removed, $\varepsilon=0.10$, least squares) offer two further targets:
+
+| Seed | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Graphs left |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 457 | 1.00 | 0.00 | 0.00 | 2.03 | 1.98 | 2.01 | −0.03 | 2.09 | 4 |
+| 10504 | 0.00 | 0.00 | 1.97 | 1.99 | 3.00 | 2.02 | 1.00 | 4.04 | **2** |
+| 12 | 2.01 | 0.00 | 2.97 | 1.08 | 2.97 | −0.07 | 2.07 | 2.88 | 10 |
+
+All 24 values round to the enumerated counts.
+
+**What this does not show.** It is numerical evidence, not a proof. The readout needs a reference surface with known graph and the same cusps, and it was introduced after the dual filters had failed at trace 11 on the same pair. A test with a window fixed beforehand on further certified pairs is still missing. 6.4 remains in force: for $n=14$ there are pairs that no such decoder can separate. The Gaussian has no compact support, so (2) holds up to its tail beyond the collar, a factor below $`10^{-19}`$ for all times and blurs used here.
 
 ## Reproduce it
 
@@ -703,13 +737,21 @@ python inverse/limits/slepc_eval.py                           # tables of 6.7 (~
 ```
 </details>
 
+<details><summary><b>6.8: echoes and graph search</b> (about 4 minutes in Python, seconds in Java 28)</summary>
+
+```bash
+python inverse/limits/gaussian_echo.py
+(cd ../step-by-step-example/java28 && java @java28.args src/HearTheGraph.java)   # PowerShell: "@java28.args"
+```
+</details>
+
 Mesh embedding of 2.3 (NumPy, SciPy, Matplotlib, about five minutes): `python cusp_mesh_embedding.py` in [`vis3d/cusp_mesh_embedding`](vis3d/cusp_mesh_embedding).
 
 Record the exact pairings, `(n, seed)`, code version or commit, dependencies, `h`, `L0`, `T_ext`, `W`, solver tolerances and output JSON. A cached graph scan must use the same feature version and counting convention.
 
 **Historical checks, not rerun here:** a hyperbolic disk, right-angled hexagon closure, pair-of-pants and genus-3 area and zero modes, and the Bolza surface ($\lambda_1\approx3.83568$ versus 3.838887). The older archive (15 files, 14 distinct surfaces, one surface each at $n=64, 128$) is not an independent ensemble and is not used as evidence.
 
-**Still open:** a benchmark across independently generated surfaces of different genus with the genus hidden until evaluation, and Mizhaev's polyhedron as an out-of-class test, not pooled with curvature −1 surfaces.
+**Still open:** a benchmark across independently generated surfaces of different genus with the genus hidden until evaluation, and Mizhaev's polyhedron as an out-of-class test, not pooled with curvature −1 surfaces. For 6.8, a blind test on further certified pairs with window and blur fixed beforehand.
 
 ## Code and data
 
@@ -737,16 +779,17 @@ Spectra are JSON files with schema `bm-relative-dirichlet-v1`: mesh width, trunc
 | Inertia audit of the ARPACK spectra (6.7) | [`arpack_audit.sbatch`](../bm_cusps/inverse/slurm/arpack_audit.sbatch) | [`inverse/audit/`](../bm_cusps/inverse/audit) (16 reports) |
 | Calibration, depth and decoder tables (6.7) | [`slepc_eval.py`](../bm_cusps/inverse/limits/slepc_eval.py) | [`slepc_eval/`](../bm_cusps/inverse/limits/slepc_eval) (CSV and JSON) |
 | Cluster environment | [`setup_slepc_env.sh`](../bm_cusps/inverse/slurm/setup_slepc_env.sh) | PETSc/SLEPc, MUMPS, Open MPI |
-| **Echo readout and graph search (6.8)** | [`java28/src/`](java28/src), [`echo_check.py`](java28/tools/echo_check.py) | [`java28/images/`](java28/images) |
+| **Gaussian echoes and graph search (6.8)** | [`gaussian_echo.py`](../bm_cusps/inverse/limits/gaussian_echo.py), Java 28: [`java28/src/`](java28/src) | [`gaussian_echo/`](../bm_cusps/inverse/limits/gaussian_echo) (CSV and JSON), [`java28/images/`](java28/images) |
 
 ## Take-away
 
 1. **The ribbon graph already determines the topology**: cusp cycles plus Euler characteristic give genus 3 exactly.
 2. **Compactification is geometry, not just three extra points**: the first eigenvalue moves from 0.232 to 0.468.
-3. **The spectrum remembers.** Weyl's law hears the genus (within 0.015 after extrapolation), the heat constant rounds to $g=3$ from the scalar spectrum alone, the Hodge Laplacian confirms $b_1=6$ and the scalar spectrum to $`10^{-4}`$. The relative filter counts the two shortest loops (2.034 on the finest mesh, 1.997 extrapolated), and certified P2 spectra give every loop count up to trace 9 from $`3.3\times10^5`$ unknowns ($r\le50$) and up to trace 10 from $`8.7\times10^5`$ ($r\le100$).
+3. **The spectrum remembers.** Weyl's law hears the genus (within 0.015 after extrapolation), the heat constant rounds to $g=3$ from the scalar spectrum alone, the Hodge Laplacian confirms $b_1=6$ and the scalar spectrum to $`10^{-4}`$. The relative filter counts the two shortest loops (2.034 on the finest mesh, 1.997 extrapolated), and certified P2 spectra give every loop count up to trace 9 from $`3.3\times10^5`$ unknowns ($r\le50$) and up to trace 10 from $`8.7\times10^5`$ ($r\le100$) with the dual filters.
 4. **There are hard limits.** Sunada covers give different graphs with identical cusps and loop counts. The heat constant is not topological once cone points appear.
 5. **A certificate of completeness does not certify the mesh.** A misread area bound left the first fine meshes unrefined; only the comparison across mesh widths revealed it.
-6. The measured error floor lies two orders of magnitude below the assumed one, and the choice of filter decides how far one can hear (see 6.8).
+6. **The filter decides how far one can hear.** The measured error floor lies two orders of magnitude below the assumed one. With a Gaussian window the same spectra give every count up to trace 18.
+7. **This graph can be heard**, numerically and up to orientation, once its cusps and a reference surface are given: of 44,105 graphs with the same cusps only it and its mirror image fit.
 
 This is a reference-based numerical reconstruction, not a certified inverse theorem. Whether the genus stays audible on polyhedral metrics and across surfaces of different genus is the open benchmark.
 

@@ -4,6 +4,9 @@
 \usepackage{amsmath,amssymb,booktabs,array,graphicx,hyperref,xcolor}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
 \newcommand{\Sbar}{\overline S}
 \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
 \title{\textbf{Hearing the Graph?}\\A Pencil-and-Paper Walk Through One Genus-3 Brooks--Makover Surface}
@@ -15,7 +18,7 @@
 \maketitle
 
 \begin{abstract}
-We work through one small Brooks--Makover example from the ribbon graph to a cusped hyperbolic surface, from there to a compact genus-3 surface, and finally back from spectral data to geometric and combinatorial information.  The purpose is pedagogical: every topological step can be checked by hand, while the numerical steps reduce to standard finite-element matrices and a small number of diagnostic identities.  For the example $n=7$, seed $12$, the ribbon graph has $14$ trivalent vertices and $21$ edges.  Its ribbon permutation has three face cycles of lengths $24$, $14$, and $4$, hence the associated cusped surface has three cusps and Euler characteristic $-7$; its compactification has Euler characteristic $-4$ and genus $3$.  In a refinement study the first positive discrete $L^2$ eigenvalue of the cusped surface stabilizes near $0.232$, whereas the first positive eigenvalue of the compactification stabilizes near $0.468$.  These values are not expected to agree: compactification changes the spectral problem.  A Weyl-law fit to the compact spectrum returns a genus close to $3$, while direct enumeration of ribbon words identifies two shortest primitive geodesics on the cusped surface. A relative Selberg filter applied to paired truncated Dirichlet spectra estimates their multiplicity as $2.034185$ using 3,000 eigenvalues per surface. An unconstrained quadratic mesh extrapolation at a common spectral cutoff gives $1.997441$; all eight production-mesh comparisons, including zero- and one-cycle controls, give the correct rounded counts. A five-length relative inversion with up to 5,000 modes per surface recovers the complete rounded primitive multiplicity vector after mesh extrapolation in five of nine filter/cutoff settings (seven of nine for Richardson extrapolation); the longest component remains sensitive to the filter. Sunada's construction shows that the ribbon graph itself cannot be recovered in general; we give an explicit pair of non-isomorphic Brooks--Makover graphs ($n=14$) with identical cusp widths and trace multiplicities. For the multiplicities that can be recovered, we design dual Selberg filters with a calibrated error budget. With isoparametric P2 elements and certified-complete spectra up to $r=100$ (about $35{,}000$ eigenvalues per surface, completeness by Sylvester inertia), all primitive multiplicities up to trace $10$ are recovered, that is, those of all closed geodesics of length at most $4.58$; trace $11$ is not. Applied to the example, the cellular and the finite-element one-form Hodge Laplacian both give $b_1=6$, and the coexact one-form spectrum reproduces the scalar spectrum to $10^{-4}$. With $1000$ compact eigenvalues and mesh extrapolation, the Weyl slope gives $g$ within $0.015$ of $3$ for every cutoff, and the heat-trace constant reproduces $\chi/6$ when the area is supplied; with the area taken from the Weyl slope it still rounds to $g=3$, while fitting the area remains unstable. An equilateral metric on the same graph shifts the constant to $-45/112$, so the naive genus rule fails.
+We work through one small Brooks--Makover example from the ribbon graph to a cusped hyperbolic surface, from there to a compact genus-3 surface, and finally back from spectral data to geometric and combinatorial information.  The purpose is pedagogical: every topological step can be checked by hand, while the numerical steps reduce to standard finite-element matrices and a small number of diagnostic identities.  For the example $n=7$, seed $12$, the ribbon graph has $14$ trivalent vertices and $21$ edges.  Its ribbon permutation has three face cycles of lengths $24$, $14$, and $4$, hence the associated cusped surface has three cusps and Euler characteristic $-7$; its compactification has Euler characteristic $-4$ and genus $3$.  In a refinement study the first positive discrete $L^2$ eigenvalue of the cusped surface stabilizes near $0.232$, whereas the first positive eigenvalue of the compactification stabilizes near $0.468$.  These values are not expected to agree: compactification changes the spectral problem.  A Weyl-law fit to the compact spectrum returns a genus close to $3$, while direct enumeration of ribbon words identifies two shortest primitive geodesics on the cusped surface. A relative Selberg filter applied to paired truncated Dirichlet spectra estimates their multiplicity as $2.034185$ using 3,000 eigenvalues per surface. An unconstrained quadratic mesh extrapolation at a common spectral cutoff gives $1.997441$; all eight production-mesh comparisons, including zero- and one-cycle controls, give the correct rounded counts. A five-length relative inversion with up to 5,000 modes per surface recovers the complete rounded primitive multiplicity vector after mesh extrapolation in five of nine filter/cutoff settings (seven of nine for Richardson extrapolation); the longest component remains sensitive to the filter. Sunada's construction shows that the ribbon graph itself cannot be recovered in general; we give an explicit pair of non-isomorphic Brooks--Makover graphs ($n=14$) with identical cusp widths and trace multiplicities. For the multiplicities that can be recovered, we design dual Selberg filters with a calibrated error budget. With isoparametric P2 elements and certified-complete spectra up to $r=100$ (about $35{,}000$ eigenvalues per surface, completeness by Sylvester inertia), these filters recover all primitive multiplicities up to trace $10$, that is, those of all closed geodesics of length at most $4.58$, but not trace $11$. A Gaussian window applied to the same spectra reads off every multiplicity up to trace $18$ (length $5.77$) on a single mesh, without extrapolation. An exhaustive search finds $44{,}105$ connected cubic ribbon graphs with $14$ vertices and the cusp widths of the example; only the example graph and its mirror image have these multiplicities. Given the cusp widths and a reference surface, the spectrum therefore determines the ribbon graph of this example numerically, up to orientation. Applied to the example, the cellular and the finite-element one-form Hodge Laplacian both give $b_1=6$, and the coexact one-form spectrum reproduces the scalar spectrum to $10^{-4}$. With $1000$ compact eigenvalues and mesh extrapolation, the Weyl slope gives $g$ within $0.015$ of $3$ for every cutoff, and the heat-trace constant reproduces $\chi/6$ when the area is supplied; with the area taken from the Weyl slope it still rounds to $g=3$, while fitting the area remains unstable. An equilateral metric on the same graph shifts the constant to $-45/112$, so the naive genus rule fails.
 \end{abstract}
 
 \section{What we want to compute}
@@ -567,7 +570,17 @@ The factor of two relative to Eq.~(182) combines the two oriented primitive conj
 \paragraph{Replace scattering by a matched reference.}
 Let $S$ and $R$ be complete torsion-free finite-area hyperbolic surfaces with equal area and matched cusp collars, truncated at corresponding horocycles with Dirichlet conditions. Denote the truncated eigenvalues by $\lambda_j^{X,D}$. For an even time test $g_h$ supported in $[-T,T]$, the multiplier $h_f(\sqrt{\Delta-1/4})$ is a superposition of shifted wave propagators. On $\mathbb H$ its kernel is the point-pair invariant of \cite[p.~95, Eq.~(70)]{Marklof2012}, which vanishes for $d(z,w)>T$. On the truncated surfaces, finite propagation speed for the Dirichlet wave equation \cite[p.~285, Thm.~9.38, Eq.~(9.77)]{Borthwick2020Spectral} applies; the constant shift $-1/4$ does not change the characteristic speed. Fang and Strohmaier prove the analogous boundary locality for Euclidean obstacle scattering \cite[pp.~65--66, Props.~3.1--3.2]{FangStrohmaier2022}; this is an analogy, not a theorem about our surfaces.
 
-Assume the matched cusp collars extend inward from the cut by more than $2T$. At distance greater than $T$ from the boundary the diagonal kernel agrees with that of the complete surface, by the same argument that builds complete wave solutions from Dirichlet ones \cite[pp.~289--290, Thm.~9.41 and proof]{Borthwick2020Spectral}. In the remaining boundary strip, the two local geometries and boundary conditions agree, so the boundary corrections cancel. The omitted complete cusp tails also agree. Thus the difference of Dirichlet traces equals the difference of the regularized complete geometric traces: the equal-area identity terms \cite[p.~99, Eq.~(114)]{Marklof2012} and matched parabolic orbital terms cancel, leaving
+Assume the matched cusp collars extend inward from the cut to a depth $\delta>T$. Write $A=\sqrt{\Delta-1/4}$, so that $\cos(tA)$ becomes a $\cosh$ on eigenvalues below $1/4$. It is self-adjoint and satisfies $\cos(tA)=2\cos^2(tA/2)-1$. For test functions $\phi,\psi$ supported in a small ball $B(x,\eta)$ and $|t|\le T$ this gives
+\[
+ \langle\cos(tA)\phi,\psi\rangle
+ =2\bigl\langle\cos(\tfrac t2A)\phi,\,\cos(\tfrac t2A)\psi\bigr\rangle-\langle\phi,\psi\rangle .
+\]
+By finite propagation speed both factors on the right are supported in $B(x,T/2+\eta)$. The diagonal kernel at $x$ therefore depends only on the geometry and the boundary condition within distance $T/2$ of $x$: a wave that returns to $x$ by time $T$ has gone no farther than $T/2$. This leaves two kinds of points.
+\begin{itemize}
+\item Points farther than $T/2$ from the cut do not see it. There the diagonal kernel agrees with that of the complete surface, by the same argument that builds complete wave solutions from Dirichlet ones \cite[pp.~289--290, Thm.~9.41 and proof]{Borthwick2020Spectral}.
+\item Points closer than $\delta-T/2$ to the cut see only the collar and the cut. There the two local geometries and boundary conditions agree, so the contributions of $S$ and $R$ cancel.
+\end{itemize}
+Since $\delta>T$, every point is of at least one kind. The omitted complete cusp tails also agree. Thus the difference of Dirichlet traces equals the difference of the regularized complete geometric traces: the equal-area identity terms \cite[p.~99, Eq.~(114)]{Marklof2012} and matched parabolic orbital terms cancel, leaving
 \begin{equation}
  D_{h_f}:=\sum_j h_f\bigl(\sqrt{\lambda_j^{S,D}-1/4}\bigr)
  -\sum_j h_f\bigl(\sqrt{\lambda_j^{R,D}-1/4}\bigr)
@@ -592,7 +605,7 @@ Being entire, even, and $O(|\operatorname{Re}r|^{-p-1})$ in every horizontal str
 With $(a,b,p)=(1.8,0.75,4)$ we obtain $T=2.55$ and $w=0.4972325992250564$ directly from Eq.~\eqref{eq:cycle-filter}, without fitting any cycle count. Eigenvalues $\lambda_j^{X,D}<1/4$ enter through imaginary $r_j$ \cite[p.~106, Eq.~(173)]{Marklof2012}. The truncated Dirichlet problems have discrete spectrum \cite[p.~269, Thm.~9.25]{Borthwick2020Spectral}; they are separate from the DtN problem of Step~3.
 
 \paragraph{Numerical inversion.}
-The independently enumerated reference (seed $5946$) has $C_2^{\rm hyp}=0$. It shares with our target (seed $12$) and controls (seeds $457$ and $10504$) the area $14\pi$, genus $3$, and cusp widths $(4,14,24)$. The truncation uses $L_0=1$, $T_{\rm ext}=5.5$; the actual matched cuts and collar depths in the saved metadata satisfy the $2T$ condition. From paired P1 Dirichlet spectra compute $\widehat C_2^{\rm hyp}=D_{h_f,\rm trunc}/w$. The decoder sees the paired spectra, matching metadata and reference count, not the target graph. The raw column uses a common cutoff at the smaller spectral endpoint; the fixed column uses $\lambda\leq1/4+12^2$ for every pair.
+The independently enumerated reference (seed $5946$) has $C_2^{\rm hyp}=0$. It shares with our target (seed $12$) and controls (seeds $457$ and $10504$) the area $14\pi$, genus $3$, and cusp widths $(4,14,24)$. The truncation uses $L_0=1$, $T_{\rm ext}=5.5$; the matched cuts and collar depths in the saved metadata satisfy even $\delta>2T$, which the decoder checks. From paired P1 Dirichlet spectra compute $\widehat C_2^{\rm hyp}=D_{h_f,\rm trunc}/w$. The decoder sees the paired spectra, matching metadata and reference count, not the target graph. The raw column uses a common cutoff at the smaller spectral endpoint; the fixed column uses $\lambda\leq1/4+12^2$ for every pair.
 The initial fallback-mesh estimates for seed $12$ at $r_{\max}=12$ were $2.328267$, $2.234021$, and $2.186988$ at $h=0.12,0.10,0.08$, respectively. We then ran the production \texttt{triangle} mesher on a Slurm cluster: twelve spectra, totaling 22,000 eigenvalues, with eight matched comparisons. The results are:
 \begin{center}
 \small
@@ -702,7 +715,7 @@ Other graphs with equal data & 560 & 130 & 10 & 0.9 & 0.2 & none found ($<0.04$)
 \bottomrule
 \end{tabular}
 \end{center}
-In the window of Sec.~6.2 (traces up to $8$), about $130$ other graphs share the data. A typical $n=7$ graph is singled out, up to mirror image, only from about trace $13$ ($\ell\approx5.1$). This describes typical surfaces and is not a theorem; the proposition shows that exceptions exist for larger $n$.
+In the window of Sec.~6.2 (traces up to $8$), about $130$ other graphs share the data. A typical $n=7$ graph is singled out, up to mirror image, only from about trace $13$ ($\ell\approx5.1$). This describes typical surfaces and is not a theorem; the proposition shows that exceptions exist for larger $n$. For the cusp widths of our example, Sec.~6.8 replaces the sample by a complete enumeration.
 
 \subsection*{6.5 Dual Selberg filters and an error budget}
 \label{sec:dual-filters}
@@ -742,7 +755,7 @@ For a \emph{single} mesh without extrapolation, the same model gives the P1 reso
 \item trace $6$: $r_{\max}\geq40$ and $h\le0.005$, about $2.7\times10^6$ degrees of freedom and $5{,}300$ eigenpairs;
 \item traces $\geq7$: not reachable for $h\geq0.003$ and $r_{\max}\le160$.
 \end{itemize}
-Both the common shift and its non-common part grow like $r^3h^2$. Beyond trace $6$, refining a single P1 mesh therefore does not help. Mesh extrapolation removes the leading $h^2$ part of both components; its residual is not covered by the model, and Sec.~6.3 shows that it can reach trace $7$ in favourable settings. Higher-order elements are the natural next step; Sec.~6.6 carries this out. Distinguishing typical $n=7$ graphs would require traces up to about $13$. All numbers in this paragraph are a-priori estimates under the stated model, not error bounds; Sec.~6.7 replaces the model parameters by measured ones.
+Both the common shift and its non-common part grow like $r^3h^2$. Beyond trace $6$, refining a single P1 mesh therefore does not help. Mesh extrapolation removes the leading $h^2$ part of both components; its residual is not covered by the model, and Sec.~6.3 shows that it can reach trace $7$ in favourable settings. Higher-order elements are the natural next step; Sec.~6.6 carries this out. Distinguishing typical $n=7$ graphs would require traces up to about $13$. All numbers in this paragraph are a-priori estimates for filters of this design under the stated model, not error bounds; Sec.~6.7 replaces the model parameters by measured ones, and Sec.~6.8 replaces the filters.
 
 \subsection*{6.6 Second-order elements}
 \label{sec:p2}
@@ -821,7 +834,7 @@ All entries are in $r$; ``model'' is the assumption of Sec.~6.5 ($20\%$ of the s
 
 \paragraph{Truncation depth.} P2 spectra at $h=0.04$ for $T_{\rm ext}=5.5$, $7$ and $8.5$ give the same estimate for every trace to three decimals, although the eigenvalue of the target below $\tfrac14$ moves from $0.2433$ via $0.2385$ to $0.2359$. On the fixed domain the cusp regions of $S$ and $R$ are congruent, and their contributions cancel in Eq.~\eqref{eq:relative-trace}.
 
-\paragraph{Filter support.} The decisive design parameter proved to be the support $T$. Section~6.5 placed $T$ at $30$, $55$ or $80\%$ of the gap $\ell(m+1)-\ell(m)$. At $r\le40$ and $h=0.04$ the best of these gives trace $7$ as $2.725$ (predicted rms $0.163$), an offset of $-0.27$ that changes neither with the mesh, nor with the cutoff ($r_{\max}=25$--$40$), nor with the depth. At $95\%$ of the gap the offset falls to $-0.07$ (predicted $0.031$), at $98\%$ to $-0.05$ (predicted $0.022$). We added these two values after this observation; the choice among them remains blind, by smallest predicted rms. With the measured parameters ($C=0.092$, $C_2=1.3\times10^{-3}$, $2\%$, floor $10^{-5}$), spectra up to $\lambda=2550$ at $h=0.03$ ($235$k unknowns) and $h=0.025$ ($331$k unknowns), about $9{,}000$ eigenvalues per surface, give:
+\paragraph{Filter support.} The decisive design parameter proved to be the support $T$. Section~6.5 placed $T$ at $30$, $55$ or $80\%$ of the gap $\ell(m+1)-\ell(m)$. At $r\le40$ and $h=0.04$ the best of these gives trace $7$ as $2.725$ (predicted rms $0.163$), an offset of $-0.27$ that changes neither with the mesh, nor with the cutoff ($r_{\max}=25$--$40$), nor with the depth. At $95\%$ of the gap the offset falls to $-0.07$ (predicted $0.031$), at $98\%$ to $-0.05$ (predicted $0.022$). We added these two values after this observation; the choice among them remains blind, by smallest predicted rms. At $98\%$ the support is $T=4.58$ for trace $9$ and $T=4.95$ for trace $11$. Both lie below the smallest collar depth $\log4+T_{\rm ext}$, which is $8.39$ for $T_{\rm ext}=7$ and $6.89$ for $T_{\rm ext}=5.5$, as Eq.~\eqref{eq:relative-trace} requires. With the measured parameters ($C=0.092$, $C_2=1.3\times10^{-3}$, $2\%$, floor $10^{-5}$), spectra up to $\lambda=2550$ at $h=0.03$ ($235$k unknowns) and $h=0.025$ ($331$k unknowns), about $9{,}000$ eigenvalues per surface, give:
 \begin{center}
 \small
 \begin{tabular}{rrrrrrr}
@@ -868,7 +881,148 @@ Trace & True & $h=0.02$ & $0.015$ & corrected & raw & ($h=0.015$)\\
 \bottomrule
 \end{tabular}
 \end{center}
-All primitive multiplicities up to trace $10$ are recovered, that is, those of all closed geodesics of length at most $\ell(10)=4.585$. Trace $9$ is now within $0.02$ on the finer single mesh (at $r\le50$: $0.18$); trace $10$ rounds correctly on either mesh and after extrapolation. Trace $11$ fails, as predicted. At trace $10$ the observed errors lie far below the predicted rms of $1.03$. Of this prediction, $0.71$ is the common shift, which the correction removes, $0.07$ the cut-off, and $0.74$ the non-common part, modelled at $2\%$ of the shift where $0.3$--$0.4\%$ was measured at $r=80$--$100$. We keep the model as fixed before the run; a single correct rounding at trace $10$ is evidence, not a guarantee. Traces near $13$, which would single out typical $n=7$ graphs, remain far out of reach.
+All primitive multiplicities up to trace $10$ are recovered, that is, those of all closed geodesics of length at most $\ell(10)=4.585$. Trace $9$ is now within $0.02$ on the finer single mesh (at $r\le50$: $0.18$); trace $10$ rounds correctly on either mesh and after extrapolation. Trace $11$ fails, as predicted. At trace $10$ the observed errors lie far below the predicted rms of $1.03$. Of this prediction, $0.71$ is the common shift, which the correction removes, $0.07$ the cut-off, and $0.74$ the non-common part, modelled at $2\%$ of the shift where $0.3$--$0.4\%$ was measured at $r=80$--$100$. We keep the model as fixed before the run; a single correct rounding at trace $10$ is evidence, not a guarantee. Traces near $13$, which would single out typical $n=7$ graphs, stay out of reach for these filters. Section~6.8 shows that this is a limit of the filters, not of the spectra.
+
+\subsection*{6.8 Gaussian echoes single out the graph}
+\label{sec:echoes}
+The dual filters stop at trace $10$ because of how they are designed. The design avoids large $r$, where the assumed eigenvalue errors are largest. To separate neighbouring lengths without high frequencies it needs large weights that nearly cancel: $|h_f(r)|$ reaches $731$ at trace $10$ and $2.1\times10^4$ at trace $11$, and errors at small $r$ are amplified accordingly. A window that also uses the high frequencies needs no such cancellation. For a time $t>0$ and a blur $\varepsilon>0$ let
+\begin{equation}
+ h_t(r)=\cos(rt)\,e^{-\varepsilon^2r^2/2},\qquad
+ E(t)=\frac{2\varepsilon\sqrt{2\pi}\,\sinh(t/2)}{t}\,D_{h_t},
+ \label{eq:echo}
+\end{equation}
+with $D_{h_t}$ from Eq.~\eqref{eq:relative-trace}. In the normalization of Eq.~\eqref{eq:hyperbolic-trace},
+\[
+ g_{h_t}(u)=\frac{1}{2\varepsilon\sqrt{2\pi}}\Bigl(e^{-(u-t)^2/2\varepsilon^2}+e^{-(u+t)^2/2\varepsilon^2}\Bigr).
+\]
+Hence $E$ is a sum of bells of width $\varepsilon$ at the lengths $q\,\ell(m)$. Up to the overlap of neighbouring bells, the height at $\ell(m)$ is $c_m(S)-c_m(R)$, plus $1/q$ times the difference at trace $m'$ whenever $\ell(m)=q\,\ell(m')$ with $q\ge2$. Up to trace $18$ these repetitions are $\ell(7)=2\ell(3)$, $\ell(14)=2\ell(4)$ and $\ell(18)=3\ell(3)$. The weights in $E(\ell(m))$ stay below $0.2$ in absolute value up to trace $11$.
+
+The Gaussian is not compactly supported, so Eq.~\eqref{eq:relative-trace} holds only up to the part of $g_{h_t}$ beyond the collar depth $\delta$, which carries the factor $e^{-(\delta-t)^2/2\varepsilon^2}$. For all collar depths, times and blurs used below this factor is smaller than $10^{-19}$.
+
+\paragraph{Readout.} We take $\varepsilon=0.035$, which leaves a weight of $2\times10^{-3}$ at $r=100$, and the certified P2 spectra at $h=0.015$: one mesh, no extrapolation, no shift correction. We add the echogram of the reference graph, computed from its known multiplicities, and subtract the repetitions in increasing order of the trace. The heights at $\ell(m)$ are then estimates of $c_m(S)$:
+\begin{center}
+\small
+\begin{tabular}{rrrrr@{\qquad\qquad}rrrrr}
+\toprule
+Trace & $\ell(m)$ & Height & True & Graphs left & Trace & $\ell(m)$ & Height & True & Graphs left\\
+\midrule
+3 & 1.9248 & 2.000 & 2 & 3{,}929 & 11 & 4.7791 & 6.973 & 7 & 6\\
+4 & 2.6339 & 0.000 & 0 & 1{,}715 & 12 & 4.9558 & 0.012 & 0 & 6\\
+5 & 3.1336 & 2.994 & 3 & 116 & 13 & 5.1180 & 4.981 & 5 & 4\\
+6 & 3.5255 & 1.011 & 1 & 54 & 14 & 5.2678 & 0.012 & 0 & 4\\
+7 & 3.8497 & 3.000 & 3 & 10 & 15 & 5.4072 & 2.004 & 2 & 4\\
+8 & 4.1269 & 0.010 & 0 & 10 & 16 & 5.5373 & 0.034 & 0 & 4\\
+9 & 4.3693 & 1.996 & 2 & 10 & 17 & 5.6595 & 4.016 & 4 & 4\\
+10 & 4.5849 & 3.000 & 3 & 10 & 18 & 5.7745 & 4.061 & 4 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+All sixteen heights round to the enumerated multiplicities; the largest error is $0.061$. Figure~\ref{fig:echogram} shows the whole curve.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=1 by 2, vertical sep=5mm, x descriptions at=edge bottom},
+  width=0.96\linewidth, xmin=1.6, xmax=5.86, axis lines=left, axis line style={-},
+  tick align=outside, tick style={black!70}, label style={font=\small}, tick label style={font=\footnotesize}]
+\nextgroupplot[height=6.0cm, ymin=-0.35, ymax=8.4, ytick={0,2,4,6,8}, ylabel={Echo strength}]
+\addplot[black!25, very thin] coordinates {(1.6,0) (5.86,0)};
+\addplot[blue!60!black, thick] table[x=t, y=echo] {figures/gaussian_echo.dat};
+\begin{scope}[every node/.style={font=\footnotesize, above, inner sep=2pt}]
+\node at (axis cs:1.9248,2.0) {$2$};
+\node at (axis cs:2.6339,0.0) {$0$};
+\node at (axis cs:3.1336,3.0) {$3$};
+\node at (axis cs:3.5255,1.0) {$1$};
+\node at (axis cs:3.8497,4.0) {$3+\frac22$};
+\node at (axis cs:4.1269,0.0) {$0$};
+\node at (axis cs:4.3693,2.0) {$2$};
+\node at (axis cs:4.5849,3.0) {$3$};
+\node at (axis cs:4.7791,7.0) {$7$};
+\node at (axis cs:4.9558,0.0) {$0$};
+\node at (axis cs:5.1180,5.0) {$5$};
+\node at (axis cs:5.2678,0.0) {$0$};
+\node at (axis cs:5.4072,2.0) {$2$};
+\node at (axis cs:5.5373,0.0) {$0$};
+\node at (axis cs:5.6400,4.0) {$4$};
+\node at (axis cs:5.7650,4.67) {$4+\frac23$};
+\end{scope}
+\nextgroupplot[height=4.4cm, ymode=log, ymin=1, ymax=500000, ytick={1,10,100,1000,10000},
+  yticklabels={$1$,$10$,$100$,$1{,}000$,$10{,}000$}, ylabel={Graphs left}, xlabel={Time $t$ = length of the closed geodesic}]
+\addplot[const plot, black, thick] coordinates {(1.6,44105) (1.9248,3929) (2.6339,1715) (3.1336,116) (3.5255,54)
+  (3.8497,10) (4.1269,10) (4.3693,10) (4.5849,10) (4.7791,6) (4.9558,6) (5.1180,4) (5.2678,4) (5.4072,4) (5.5373,4)
+  (5.6595,4) (5.7745,2) (5.86,2)};
+\begin{scope}[every node/.style={font=\footnotesize, above right, inner sep=2pt}]
+\node at (axis cs:1.6,44105) {$44{,}105$};
+\node at (axis cs:1.9248,3929) {$3{,}929$};
+\node at (axis cs:2.6339,1715) {$1{,}715$};
+\node at (axis cs:3.1336,116) {$116$};
+\node at (axis cs:3.5255,54) {$54$};
+\node at (axis cs:4.1,10) {$10$};
+\node at (axis cs:4.85,6) {$6$};
+\node at (axis cs:5.35,4) {$4$};
+\node[above] at (axis cs:5.81,2) {$2$};
+\end{scope}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Top: the echogram $E(t)$ of seed $12$, with the computed echogram of the reference graph added, from $70{,}057$ certified eigenvalues ($\varepsilon=0.035$, P2, $h=0.015$). Numbers give the multiplicity $c_m$ at each possible length $\ell(m)$, $m=3,\dots,18$, and the contribution of repeated geodesics. Bottom: number of connected cubic ribbon graphs with $14$ vertices and cusp widths $24,14,4$ that agree with all multiplicities read off so far. The two graphs left at the end are the example graph and its mirror image.}
+\label{fig:echogram}
+\end{figure}
+
+\paragraph{Which graphs fit?} The truncated spectra are compared at matched cusps, so the cusp widths $(24,14,4)$ are given. They fix the permutation $\tau\circ\sigma$ up to relabelling. We enumerate all edge pairings $\tau$ for which $\sigma$ consists of $3$-cycles and the graph is connected. Once two corners of a triangle are known the third gluing is forced, which keeps the search small. It ends with $176{,}226$ rooted solutions. These are $44{,}105$ graphs up to isomorphism of ribbon graphs; $97$ of them have an automorphism of order two and the others have none. A random sample confirms the count: $8{,}439$ of $6\times10^6$ random pairings are connected and have these cusp widths, which estimates $\sum1/|{\rm Aut}|$ as $44{,}232\pm481$; the enumeration gives $44{,}008+97/2=44{,}056.5$.
+
+Exactly two of the $44{,}105$ graphs have the multiplicities read off for the traces $3$ to $18$: the graph of Step~1 and its mirror image. No spectrum separates mirror images (Sec.~6.4), so nothing more can be heard. For this example the answer to the title question is yes: given the cusp widths and a reference surface, the spectrum determines the ribbon graph numerically, up to orientation.
+
+The example is not a lucky one. The following shares of the $44{,}105$ graphs are determined, up to mirror image, by their exact multiplicities up to trace $M$:
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+$M$ & 7 & 8 & 10 & 13 & 15 & 18 & 20 & 22 & 26\\
+Share & $1.1\%$ & $5.4\%$ & $40.8\%$ & $83.8\%$ & $91.5\%$ & $96.4\%$ & $97.7\%$ & $98.7\%$ & $99.3\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+This complete count agrees with the sample of Sec.~6.4, where typical graphs were singled out from about trace $13$.
+
+\paragraph{Sensitivity.} Reading single heights needs $\varepsilon$ to be small against the spacing of the lengths, $\ell(19)-\ell(18)=0.11$. A linear least-squares fit of all bells to the curve separates them better. The table gives the last trace up to which every multiplicity rounds correctly. Heights were read up to trace $24$ and fitted up to trace $44$, so these are the largest possible entries.
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Heights read off} & \multicolumn{4}{c}{Least squares}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$r\le100$, \ $\varepsilon=$ & 0.03 & 0.035 & 0.04 & 0.05 & 0.03 & 0.035 & 0.04 & 0.05\\
+\midrule
+$h=0.015$ & 24 & 23 & 22 & 17 & 42 & 41 & 40 & 37\\
+$h=0.02$ & 24 & 24 & 23 & 17 & 33 & 32 & 32 & 36\\
+Richardson, $h=0.02,0.015$ & 24 & 23 & 22 & 17 & 44 & 44 & 44 & 44\\
+\midrule
+$r\le50$, \ $\varepsilon=$ & 0.05 & 0.06 & 0.07 & 0.08 & 0.05 & 0.06 & 0.07 & 0.08\\
+\midrule
+$h=0.025$ & 17 & 15 & 11 & 11 & 27 & 28 & 34 & 27\\
+Richardson, $h=0.03,0.025$ & 17 & 15 & 11 & 11 & 28 & 29 & 30 & 35\\
+\bottomrule
+\end{tabular}
+\end{center}
+With least squares every setting gives all multiplicities up to trace $18$, and thus the graph. The spectra up to $r=50$, with about $9{,}000$ eigenvalues per surface, are already enough.
+
+\paragraph{Controls.} The production spectra of Sec.~6.3 offer two further targets with the same reference. They are coarse: P1, $h=0.06$, $T_{\rm ext}=5.5$, $2{,}000$ eigenvalues per surface. Least squares with $\varepsilon=0.10$, after removal of the common P1 shift with $C=0.092$, gives for traces $3$ to $10$
+\begin{center}
+\small
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+Seed & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & Graphs left\\
+\midrule
+457 & 1.00 & 0.00 & 0.00 & 2.03 & 1.98 & 2.01 & $-0.03$ & 2.09 & 4\\
+10504 & 0.00 & 0.00 & 1.97 & 1.99 & 3.00 & 2.02 & 1.00 & 4.04 & 2\\
+12 & 2.01 & 0.00 & 2.97 & 1.08 & 2.97 & $-0.07$ & 2.07 & 2.88 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+All $24$ values round to the enumerated multiplicities. For seed $10504$ they already leave only the target and its mirror image.
+
+\paragraph{What this does not show.} The result is numerical evidence, not a proof. The spectra carry discretization errors, and the readout needs a reference surface with known graph and the same cusp widths. The window was introduced after the dual filters had failed at trace $11$ on the same pair. The multiplicities of the target do not enter the readout, and with least squares the result is the same for every $\varepsilon$ in the table above. A test with a window fixed beforehand, on further pairs with certified spectra, is still missing. The proposition of Sec.~6.4 remains in force: for $n=14$ there are pairs of graphs that no decoder of this type can separate.
 
 \section{Reproduction and numerical safeguards}
 The computation of Secs.~3--6.1 is reproduced in six checks:
@@ -949,13 +1103,18 @@ python inverse/merge_windows.py            # joins and checks the slices
 sbatch inverse/slurm/arpack_audit.sbatch                     # Sec. 6.3
 python inverse/limits/slepc_eval.py        # tables of Sec. 6.7 (~2 min)
 \end{verbatim}
+Section~6.8 uses the same spectra. The Python script produces every number of that section. A second, independent implementation in Java~28 repeats the readout and the graph search in a few seconds and draws the echogram:
+\begin{verbatim}
+python inverse/limits/gaussian_echo.py     # Sec. 6.8 (~4 min)
+(cd ../step-by-step-example/java28 && java @java28.args src/HearTheGraph.java)
+\end{verbatim}
 
 The older manuscript recorded independent reference checks for a hyperbolic disk (radial numerical reference), right-angled hexagon closure, pair-of-pants and genus-three area and zero modes, and the closed Bolza surface ($\lambda_1\approx3.83568$ versus reference $3.838887$). These are useful separate validation targets, not certified error bounds for this example. They are historical diagnostics, not rerun here. The older archive contained 15 files for 14 distinct surfaces, with only one surface at each of $n=64,128$; it is not an independent representative ensemble. Its figures, tables and older visualization are not imported as evidence for the present example. Future studies should separate unbiased sampling from targeted screening, retain only eligible native runs for scientific inference, and use the finest controlled resolution per surface unless extrapolation is explicitly justified.
 
 
 
 \paragraph{Additional proposed validation (not yet executed).}
-The certified spectrum computation and the inertia audit proposed in earlier drafts have been carried out (Sec.~6.7). So have the compact-spectrum checks: Weyl slope and heat-trace constant over nested cutoffs, fitting windows and four mesh widths, and the comparison with the one-form Hodge Laplacian on the compact mesh (Secs.~6.1--6.1b). What remains is a benchmark. Across several independently generated surfaces of differing genus, keep the exact combinatorial genus hidden from scalar-spectrum estimators until evaluation. The Mizhaev polyhedron can serve as an out-of-class test after a verified intrinsic triangulation and cone-angle calculation; it should not be pooled with curvature-$-1$ surfaces under the hyperbolic area--genus formula. These are methodological requirements for a future benchmark, not additional results of the v0.4.5 run.
+The certified spectrum computation and the inertia audit proposed in earlier drafts have been carried out (Sec.~6.7). So have the compact-spectrum checks: Weyl slope and heat-trace constant over nested cutoffs, fitting windows and four mesh widths, and the comparison with the one-form Hodge Laplacian on the compact mesh (Secs.~6.1--6.1b). What remains is a benchmark. Across several independently generated surfaces of differing genus, keep the exact combinatorial genus hidden from scalar-spectrum estimators until evaluation. The Mizhaev polyhedron can serve as an out-of-class test after a verified intrinsic triangulation and cone-angle calculation; it should not be pooled with curvature-$-1$ surfaces under the hyperbolic area--genus formula. For Sec.~6.8 the open step is a blind test: certified spectra of further target and reference pairs, with window and blur fixed beforehand. These are methodological requirements for a future benchmark, not additional results of the v0.4.5 run.
 
 \section{Data availability}
 All code and data behind this note are in the public repository \texttt{cone-operator-lab}, \url{https://github.com/Sultanow/cone-operator-lab}, folder \texttt{brooks-makover}. Table~\ref{tab:artifacts} lists the artifacts behind each result. Spectra are JSON files with the schema \texttt{bm-relative-dirichlet-v1}; they record mesh width, truncation depth, solver, residuals and hashes of the source files, and the SLEPc spectra also their inertia counts.
@@ -998,11 +1157,12 @@ Certified spectra up to $r=50$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_trace
 Certified spectra up to $r=100$ (Sec.~6.7) & Job: \path|inverse/slurm/slepc_trace10.sbatch|; merge: \path|inverse/merge_windows.py|\newline Spectra: \path|inverse/cluster_results_slepc/|\newline\path|n7_s{12,5946}_P2_h{0.02,0.015}_d7.0_L10000_slepc.json|\newline Slices and logs: \path|inverse/cluster_results_slepc/trace10_windows/|\newline Mesher fix: \path|bmsurf.py|, \path|p2/bmp2.py|\\\addlinespace[2pt]
 Inertia audit of the ARPACK spectra (Sec.~6.7) & Job: \path|inverse/slurm/arpack_audit.sbatch|\newline Reports: \path|inverse/audit/*_audit.json| (16 files)\\\addlinespace[2pt]
 Calibration, depth and decoder tables (Sec.~6.7) & Script: \path|inverse/limits/slepc_eval.py|\newline Tables: \path|inverse/limits/slepc_eval/*.csv|, \path|slepc_eval.json|\\\addlinespace[2pt]
+Gaussian echoes and graph search (Sec.~6.8, Fig.~\ref{fig:echogram}) & Script: \path|inverse/limits/gaussian_echo.py|\newline Tables: \path|inverse/limits/gaussian_echo/*.csv|, \path|summary.json|\newline Java~28 version: \path|step-by-step-example/java28/|\\\addlinespace[2pt]
 Cluster environment (PETSc/SLEPc, MUMPS, Open MPI) & Setup: \path|inverse/slurm/setup_slepc_env.sh|\\\addlinespace[2pt]
 \end{longtable}}
 
 \section{Take-away}
-The worked example separates three facts that are easy to blur together.  First, the ribbon graph already determines the topology: cusp cycles plus Euler characteristic give genus $3$ exactly.  Second, compactification is a geometric operation, not merely the act of adding three points, and it can substantially change the low spectrum.  Third, the compact spectrum still remembers coarse geometry: Weyl's law hears the genus.  The exact forward enumeration identifies two mixed-turn double-edge cycles; the relative Dirichlet spectral filter independently estimates their number as $2.034185$ on the finest production mesh, with an unconstrained fixed-cutoff extrapolation of $1.997441$. All eight production comparisons round correctly. The extended multi-length campaign recovers all five rounded primitive multiplicities after mesh extrapolation in several filter settings, although trace $7$ remains sensitive to filter choice and cutoff. The ribbon graph itself cannot be heard in general: Sunada covers give non-isomorphic Brooks--Makover graphs with identical cusp widths and trace multiplicities. What the spectrum can deliver are trace-resolved cycle counts; for typical $n=7$ surfaces these single out the graph only from about trace $13$ on, well beyond the present spectral window. Second-order elements and certified spectra recover every primitive multiplicity up to trace $9$ from about $3.3\times10^5$ unknowns per surface at $r\le50$, and up to trace $10$ from $8.7\times10^5$ at $r\le100$. The measured error floor lies two orders of magnitude below the assumed one, and the decisive design choice turned out to be the filter support. A certificate of completeness does not certify the mesh: a misread area bound left the first fine meshes unrefined, and only the comparison across mesh widths revealed it. This is a reference-based numerical reconstruction, not a certified inverse theorem. On the compact surface, mesh extrapolation makes the Weyl genus independent of the cutoff to within $0.015$, the heat-trace constant with the area taken from the Weyl slope rounds to $g=3$ from the scalar spectrum alone, and the one-form Hodge Laplacian confirms $b_1=6$ and the scalar spectrum to $10^{-4}$. The equilateral metric on the same graph shows that the heat constant is not topological once cone points appear; whether genus remains recoverable there, and across surfaces of different genus, is the open benchmark.
+The worked example separates three facts that are easy to blur together.  First, the ribbon graph already determines the topology: cusp cycles plus Euler characteristic give genus $3$ exactly.  Second, compactification is a geometric operation, not merely the act of adding three points, and it can substantially change the low spectrum.  Third, the compact spectrum still remembers coarse geometry: Weyl's law hears the genus.  The exact forward enumeration identifies two mixed-turn double-edge cycles; the relative Dirichlet spectral filter independently estimates their number as $2.034185$ on the finest production mesh, with an unconstrained fixed-cutoff extrapolation of $1.997441$. All eight production comparisons round correctly. The extended multi-length campaign recovers all five rounded primitive multiplicities after mesh extrapolation in several filter settings, although trace $7$ remains sensitive to filter choice and cutoff. The ribbon graph itself cannot be heard in general: Sunada covers give non-isomorphic Brooks--Makover graphs with identical cusp widths and trace multiplicities. What the spectrum can deliver are trace-resolved cycle counts; for typical $n=7$ surfaces these single out the graph only from about trace $13$ on. A Gaussian window reaches this range. It reads every multiplicity up to trace $18$ from the certified spectra at $r\le100$, and among the $44{,}105$ ribbon graphs with the cusp widths of the example only the example graph and its mirror image have these multiplicities. This graph can be heard, numerically and up to orientation, once the cusp widths and a reference surface are given. With the dual filters, second-order elements and certified spectra recover every primitive multiplicity up to trace $9$ from about $3.3\times10^5$ unknowns per surface at $r\le50$, and up to trace $10$ from $8.7\times10^5$ at $r\le100$. The measured error floor lies two orders of magnitude below the assumed one, and the filter proved decisive: first its support, then the change to a Gaussian window. A certificate of completeness does not certify the mesh: a misread area bound left the first fine meshes unrefined, and only the comparison across mesh widths revealed it. This is a reference-based numerical reconstruction, not a certified inverse theorem. On the compact surface, mesh extrapolation makes the Weyl genus independent of the cutoff to within $0.015$, the heat-trace constant with the area taken from the Weyl slope rounds to $g=3$ from the scalar spectrum alone, and the one-form Hodge Laplacian confirms $b_1=6$ and the scalar spectrum to $10^{-4}$. The equilateral metric on the same graph shows that the heat constant is not topological once cone points appear; whether genus remains recoverable there, and across surfaces of different genus, is the open benchmark.
 
 \bibliographystyle{unsrt}
 \bibliography{main}

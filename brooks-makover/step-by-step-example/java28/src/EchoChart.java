@@ -8,6 +8,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Locale;
 
 /** Two panels over one time axis: what was heard, and how many graphs are still possible after each echo. */
 final class EchoChart {
@@ -37,13 +38,22 @@ final class EchoChart {
         g.fillRect(0, 0, WIDTH, HEIGHT);
     }
 
+    private static final boolean GERMAN = "de".equals(System.getProperty("lang"));     // labels: -Dlang=de
+
+    private static String say(String english, String german) { return GERMAN ? german : english; }
+
+    private static String number(double value, int digits) {
+        return String.format(GERMAN ? Locale.GERMANY : Locale.US, "%,." + digits + "f", value);
+    }
+
     private static double x(double t) { return LEFT + (t - T0) / (T1 - T0) * (RIGHT - LEFT); }
     private static double y1(double v) { return BASE_1 - v / 8.2 * (BASE_1 - TOP_1); }
     private static double y2(double n) { return BASE_2 - Math.log10(n) / 5 * (BASE_2 - TOP_2); }
 
     private void echoes(double[] curve, double from, double step, int[] loops) {
-        text("Echo strength", LEFT - 130, 92, 46, Font.BOLD, TEXT, 0);
-        text("the peak height is the number of closed loops of that length", LEFT + 235, 92, 38, Font.PLAIN, DIM, 0);
+        text(say("Echo strength", "Echostärke"), LEFT - 130, 92, 46, Font.BOLD, TEXT, 0);
+        text(say("the peak height is the number of closed loops of that length",
+                "die Höhe des Ausschlags ist die Zahl der geschlossenen Schleifen dieser Länge"), LEFT + (GERMAN ? 155 : 235), 92, 38, Font.PLAIN, DIM, 0);
         g.setStroke(new BasicStroke(2));
         for (int v = 0; v <= 8; v += 2) {
             line(LEFT, y1(v), RIGHT, y1(v), GRID);
@@ -65,22 +75,23 @@ final class EchoChart {
             boolean silent = loops[m] == 0;
             text("" + loops[m], x(t), y1(Math.max(top, 0)) - 24, silent ? 38 : 58, Font.BOLD, silent ? DIM : TEXT, 0.5);
         }
-        text("+1: second lap of", x(Echo.length(7)) + 40, y1(4.62), 32, Font.PLAIN, CYAN, 0);
-        text("the shortest loops", x(Echo.length(7)) + 40, y1(4.62) + 40, 32, Font.PLAIN, CYAN, 0);
-        text("+2/3: third lap", x(Echo.length(18)) + 40, y1(6.2), 32, Font.PLAIN, CYAN, 1);
+        text(say("+1: second lap of", "+1: zweite Runde der"), x(Echo.length(7)) + 40, y1(4.62), 32, Font.PLAIN, CYAN, 0);
+        text(say("the shortest loops", "kürzesten Schleifen"), x(Echo.length(7)) + 40, y1(4.62) + 40, 32, Font.PLAIN, CYAN, 0);
+        text(say("+2/3: third lap", "+2/3: dritte Runde"), x(Echo.length(18)) + 40, y1(6.2), 32, Font.PLAIN, CYAN, 1);
         for (double t = 2; t < T1; t += 0.5) {
             line(x(t), BASE_1, x(t), BASE_1 + 14, DIM);
-            text("%.1f".formatted(t).replace(',', '.'), x(t), BASE_1 + 58, 36, Font.PLAIN, DIM, 0.5);
+            text(number(t, 1), x(t), BASE_1 + 58, 36, Font.PLAIN, DIM, 0.5);
         }
-        text("time until the echo returns = length of the loop", RIGHT, BASE_1 + 104, 36, Font.PLAIN, DIM, 1);
+        text(say("time until the echo returns = length of the loop", "Zeit bis zum Echo = Länge der Schleife"), RIGHT, BASE_1 + 104, 36, Font.PLAIN, DIM, 1);
     }
 
     private void suspects(List<Integer> left) {
-        text("Suspects", LEFT - 130, TOP_2 - 22, 46, Font.BOLD, TEXT, 0);
-        text("%,d graphs share these cusps, and the echoes narrow them down".formatted(left.getFirst()).replace('.', ','), LEFT + 130, TOP_2 - 22, 38, Font.PLAIN, DIM, 0);
+        text(say("Suspects", "Verdächtige"), LEFT - 130, TOP_2 - 22, 46, Font.BOLD, TEXT, 0);
+        text(number(left.getFirst(), 0) + say(" graphs share these cusps, and the echoes narrow them down",
+                " Graphen haben dieselben Cusps, die Echos engen sie ein"), LEFT + (GERMAN ? 185 : 130), TOP_2 - 22, 38, Font.PLAIN, DIM, 0);
         g.setStroke(new BasicStroke(2));
         for (int n = 1; n <= 100_000; n *= 10) line(LEFT, y2(n), RIGHT, y2(n), GRID);
-        for (int n : new int[] {1, 100, 10_000}) text("%,d".formatted(n).replace('.', ','), LEFT - 24, y2(n) + 13, 34, Font.PLAIN, DIM, 1);
+        for (int n : new int[] {1, 100, 10_000}) text(number(n, 0), LEFT - 24, y2(n) + 13, 34, Font.PLAIN, DIM, 1);
         var step = new Path2D.Double();
         step.moveTo(LEFT, y2(left.getFirst()));
         for (int i = 1; i < left.size(); i++) {
@@ -94,11 +105,11 @@ final class EchoChart {
         g.draw(step);
         for (int i = 1; i < left.size(); i++) {
             if (left.get(i).equals(left.get(i - 1))) continue;
-            String s = "%,d".formatted(left.get(i)).replace('.', ',');
+            String s = number(left.get(i), 0);
             boolean end = left.get(i) == 2;
             text(s, x(Echo.length(i + 2)) + 16, y2(left.get(i)) - 18, end ? 58 : 38, Font.BOLD, end ? GOLD : TEXT, 0);
         }
-        text("our graph and its mirror image", RIGHT, BASE_2 + 62, 38, Font.BOLD, GOLD, 1);
+        text(say("our graph and its mirror image", "unser Graph und sein Spiegelbild"), RIGHT, BASE_2 + 62, 38, Font.BOLD, GOLD, 1);
     }
 
     private void line(double x0, double y0, double x1, double y1, Color c) {

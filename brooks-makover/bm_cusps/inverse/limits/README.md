@@ -35,3 +35,7 @@ Slurm files in `../slurm/`:
 - `setup_slepc_env.sh`: one-time conda environment.
 - `arpack_audit.sbatch`: audit of all files in `cluster_results/`, minutes.
 - `slepc_calibration.sbatch`: seeds 12 and 5946 at h = 0.03 and 0.02, T_ext = 7, lambda <= 1600.
+
+## Gaussian echoes and graph search (Sec. 6.8)
+
+`gaussian_echo.py` (about 4 minutes) reads the trace multiplicities off the certified spectra with a Gaussian window instead of dual filters. It then enumerates all 44,105 connected cubic ribbon graphs with 14 vertices and cusp widths (24, 14, 4) and removes those that disagree. Only seed 12 and its mirror image remain. The folder `gaussian_echo/` holds the echogram, the sensitivity to blur, mesh and cutoff, the controls (seeds 457, 10504), the graphs left after each trace, the share of graphs determined by their multiplicities, the weights compared with the dual filters, and a check of the graph count by random sampling.
