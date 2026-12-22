@@ -15,6 +15,7 @@ java @java28.args src/HearTheGraph.java             # graph -> surface -> freque
 java @java28.args src/HearTheGraph.java atlas       # images/atlas.png: the plane seen from inside
 java @java28.args src/HearTheGraph.java surface 64  # images/surface.png: path traced, 64 samples per pixel
 java @java28.args src/HearTheGraph.java flight      # images/flight/*.png: one lap along the shortest loop
+java @java28.args src/HearTheGraph.java census      # exact: do the loop counts always give the graph away?
 java @java28.args src/HearTheGraph.java bench       # the measurements below
 ```
 
@@ -76,6 +77,7 @@ Top: the sound of the unknown surface as a function of time. A closed loop of le
 | [`Atlas.java`](src/Atlas.java) | the view from inside, one walk per pixel | value records |
 | [`Echo.java`](src/Echo.java) | reads the spectra, sums the echoes, decodes integers | JSON API (JEP 540) and Vector API (JEP 548), incubating |
 | [`Detective.java`](src/Detective.java) | builds all graphs with given cusps and crosses them out | structured concurrency (JEP 543) |
+| [`Census.java`](src/Census.java) | compares all 44,105 graphs by exact loop counts: up to trace 61, every one is unique up to its mirror image | structured concurrency |
 | [`Tiles.java`](src/Tiles.java) | parallel image rendering in strips | structured concurrency |
 | [`Scene.java`](src/Scene.java), [`Studio.java`](src/Studio.java) | mesh with bounding-volume tree, small path tracer | value records |
 | [`EchoChart.java`](src/EchoChart.java) | the chart above | Java2D |
@@ -119,4 +121,4 @@ E(t)=\frac{2\varepsilon\sqrt{2\pi}\,\sinh(t/2)}{t}\Bigl[\sum_j\cos(r_jt)\,e^{-\v
 
 By Selberg's trace formula, $`E`$ is a sum of bells at the lengths $`2\,\mathrm{arcosh}(m/2)`$ of closed loops, with height one per loop and $`1/q`$ for its $`q`$-th lap. The horns contribute equally on both sides and cancel. Details, controls and limits: [section 6.8](../README.md#68-gaussian-echoes-single-out-the-graph).
 
-This is numerical evidence for one graph, not a proof. 96 percent of the 44,105 graphs (42,527) are determined by the same 16 numbers up to mirror image, but for 28 nodes there are pairs that no such method can separate ([section 6.4](../README.md#64-what-cannot-be-heard-the-ribbon-graph-itself)).
+This is numerical evidence for one graph, not a proof. 96 percent of the 44,105 graphs (42,527) are determined by the same 16 numbers up to mirror image, and all of them by the exact counts up to trace 61 (`census`). But for 28 nodes there are pairs that no such method can separate ([section 6.4](../README.md#64-what-cannot-be-heard-the-ribbon-graph-itself)).

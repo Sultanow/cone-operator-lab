@@ -27,6 +27,7 @@ One small example, all the way round: from a ribbon graph to a cusped hyperbolic
 | Can the graph be heard in general? | No: an explicit Sunada pair with $n=14$ | [6.4](#64-what-cannot-be-heard-the-ribbon-graph-itself) |
 | How many loop counts do the dual filters recover? | All up to trace 10 (length ≤ 4.58) from certified spectra up to $r=100$ | [6.7](#67-certified-spectra-up-to-r--100) |
 | **Can *this* graph be heard?** | **Yes, numerically:** a Gaussian window on the same spectra gives every count up to trace 18, and of the 44,105 graphs with the same cusps only this one and its mirror image fit | [6.8](#68-gaussian-echoes-single-out-the-graph) |
+| **And the other graphs with these cusps?** | **Always, exactly:** the loop counts up to trace 61 determine each of the 44,105 graphs up to mirror image, so within this class equal truncated Dirichlet spectra mean isometric surfaces | [6.8](#68-gaussian-echoes-single-out-the-graph) |
 
 **Numerical status.** Combinatorial identities are exact. Spectral and uniformization results are numerical. The values in Steps 3–5 and 6.1 are the native JSON output of the archived v0.4.5 package with Shewchuk's `triangle` mesher for $(n,\mathrm{seed})=(7,12)$, $L_0=1$, $`T_{\rm ext}=5`$, $W=8$, $h=0.12, 0.10, 0.08, 0.06$. They replace an earlier pilot with a Delaunay fallback for the central polygons; the two differ from the fifth significant digit on. The relative Dirichlet experiment (6.3) and the certified spectra (6.7) use separate sets of spectra.
 
@@ -453,7 +454,7 @@ For $`m\in\{3,4,5,9\}`$ the word is unique: $c_3$ counts mixed-turn double edges
 | Lengths up to $\ell(M)$ | 3.85 | 4.13 | 4.59 | 5.12 | 5.99 | 6.51 |
 | Other graphs with equal data | 560 | 130 | 10 | 0.9 | 0.2 | none found (< 0.04) |
 
-A typical $n=7$ graph is singled out, up to mirror image, from about trace 13. This describes typical surfaces and is not a theorem. For the cusps of our example, 6.8 replaces the sample by a complete enumeration.
+A typical $n=7$ graph is singled out, up to mirror image, from about trace 13. This describes typical surfaces and is not a theorem. For the cusps of our example, 6.8 replaces the sample by a complete enumeration and finds no exception.
 
 ### 6.5 Dual Selberg filters and an error budget
 
@@ -619,9 +620,27 @@ The heights are never off by more than 0.061. **The last column answers the titl
 
 The graph is not a lucky case. Share of the 44,105 graphs that are determined, up to mirror image, by their exact counts up to trace $M$:
 
-| $M$ | 7 | 8 | 10 | 13 | 15 | 18 | 20 | 22 | 26 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Share | 1.1 % | 5.4 % | 40.8 % | 83.8 % | 91.5 % | **96.4 %** | 97.7 % | 98.7 % | 99.3 % |
+| $M$ | 7 | 8 | 10 | 13 | 15 | 18 | 20 | 22 | 26 | 40 | 61 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Share | 1.1 % | 5.4 % | 40.8 % | 83.8 % | 91.5 % | **96.4 %** | 97.7 % | 98.7 % | 99.3 % | 99.8 % | **100 %** |
+
+The last column is exact and needs no computed spectrum.
+
+> **Proposition (all graphs of the class).** Let $G$ and $G'$ be connected cubic ribbon graphs with 14 vertices and cusp widths (24, 14, 4). If $`c_m(G)=c_m(G')`$ for $3\le m\le61$, then $G'$ is isomorphic to $G$ or to its mirror image. The bound 61 cannot be lowered.
+
+*Proof.* Exhaustive computation in exact integer arithmetic. The 44,105 graphs form 22,307 classes up to mirror image. Compared up to trace 26, 40 and 60, there remain 296, 80 and 4 graphs that agree with a graph of another class. The last four are two graphs and their mirror images, with $`c_{61}=14`$ and $`c_{61}=13`$. Separate implementations in Python ([`gaussian_echo.py`](../bm_cusps/inverse/limits/gaussian_echo.py)) and Java ([`Census.java`](java28/src/Census.java), 5 seconds) give the same numbers. ∎
+
+> **Corollary (one can hear the graph within the class).** Let $S$ and $S'$ be the surfaces of two such graphs, both truncated with $L_0=1$, $`T_{\rm ext}=7`$ and Dirichlet conditions at the cuts. If the truncated surfaces have the same spectrum, with multiplicities, then $S$ and $S'$ are isometric.
+
+*Proof.* The surfaces have equal area and matched collars of depth at least $`\delta=\log4+7=8.386`$. Equal spectra make the left side of (2) vanish for the pair $S,S'$, so for every even smooth $g_h$ supported in $[-T,T]$ with $T\lt\delta$
+
+```math
+0=\sum_m\bigl(c_m(S)-c_m(S')\bigr)\sum_{q\ge1}\frac{\ell(m)\,g_h(q\ell(m))}{\sinh(q\ell(m)/2)}.
+```
+
+Suppose the counts differ at some trace $m$ with $\ell(m)\lt\delta$, and take the smallest one. Let $g_h$ be positive at $\pm\ell(m)$ and supported so close to these points that it meets no other length. Smaller traces have zero coefficients and larger ones have longer loops, so only the term $q=1$ of trace $m$ is left. It is not zero, a contradiction. Hence the counts agree whenever $\ell(m)\lt\delta$, that is for $m\le66$, and the proposition applies. Mirror images are isometric. ∎
+
+The corollary needs no reference surface and no numerical spectrum, but it rests on (2). The collar condition $\delta>T$ of 6.3 is essential: with $\delta>2T$ the same argument would reach only trace 8.
 
 **How far does it reach?** Reading single heights needs $\varepsilon$ small against the spacing of the lengths ($`\ell(19)-\ell(18)=0.11`$). A linear least-squares fit of all bells to the curve separates them better. Last trace up to which every count is right (heights read up to trace 24, fit up to trace 44, so these are the largest possible entries):
 
@@ -645,7 +664,7 @@ With least squares every setting gives all counts up to trace 18, and thus the g
 
 All 24 values round to the enumerated counts.
 
-**What this does not show.** It is numerical evidence, not a proof. The readout needs a reference surface with known graph and the same cusps, and it was introduced after the dual filters had failed at trace 11 on the same pair. A test with a window fixed beforehand on further certified pairs is still missing. 6.4 remains in force: for $n=14$ there are pairs that no such decoder can separate. The Gaussian has no compact support, so (2) holds up to its tail beyond the collar, a factor below $`10^{-19}`$ for all times and blurs used here.
+**What this does not show.** The readout from computed spectra is numerical evidence, not a proof. It needs a reference surface with known graph and the same cusps, and it was introduced after the dual filters had failed at trace 11 on the same pair. A test with a window fixed beforehand on further certified pairs is still missing. The proposition and the corollary are exact, but they cover a single class with known cusps, and the corollary assumes the complete exact spectrum. 6.4 remains in force: for $n=14$ there are pairs that no such decoder can separate. The Gaussian has no compact support, so (2) holds up to its tail beyond the collar, a factor below $`10^{-19}`$ for all times and blurs used here.
 
 ## Reproduce it
 
@@ -741,7 +760,8 @@ python inverse/limits/slepc_eval.py                           # tables of 6.7 (~
 
 ```bash
 python inverse/limits/gaussian_echo.py
-(cd ../step-by-step-example/java28 && java @java28.args src/HearTheGraph.java)   # PowerShell: "@java28.args"
+(cd ../step-by-step-example/java28 && java @java28.args src/HearTheGraph.java)          # PowerShell: "@java28.args"
+(cd ../step-by-step-example/java28 && java @java28.args src/HearTheGraph.java census)   # the proposition
 ```
 </details>
 
@@ -789,9 +809,9 @@ Spectra are JSON files with schema `bm-relative-dirichlet-v1`: mesh width, trunc
 4. **There are hard limits.** Sunada covers give different graphs with identical cusps and loop counts. The heat constant is not topological once cone points appear.
 5. **A certificate of completeness does not certify the mesh.** A misread area bound left the first fine meshes unrefined; only the comparison across mesh widths revealed it.
 6. **The filter decides how far one can hear.** The measured error floor lies two orders of magnitude below the assumed one. With a Gaussian window the same spectra give every count up to trace 18.
-7. **This graph can be heard**, numerically and up to orientation, once its cusps and a reference surface are given: of 44,105 graphs with the same cusps only it and its mirror image fit.
+7. **This graph can be heard**, numerically and up to orientation, once its cusps and a reference surface are given: of 44,105 graphs with the same cusps only it and its mirror image fit. Within this class the exact truncated spectrum always determines the surface (6.8).
 
-This is a reference-based numerical reconstruction, not a certified inverse theorem. Whether the genus stays audible on polyhedral metrics and across surfaces of different genus is the open benchmark.
+The reconstruction from computed spectra is reference-based and numerical. The corollary of 6.8 is exact, but it concerns one finite class and rests on the relative trace identity (2). Whether the genus stays audible on polyhedral metrics and across surfaces of different genus is the open benchmark.
 
 ## References
 

@@ -13,6 +13,7 @@ import javax.imageio.ImageIO;
  *     java @java28.args src/HearTheGraph.java atlas      the plane as seen by an inhabitant of the surface
  *     java @java28.args src/HearTheGraph.java surface    the surface itself, path traced
  *     java @java28.args src/HearTheGraph.java flight     frames of a flight along the shortest loop
+ *     java @java28.args src/HearTheGraph.java census     all graphs with these cusps, compared by exact loop counts
  *     java @java28.args src/HearTheGraph.java bench      the measurements
  *
  * In PowerShell, quote the argument file: java "@java28.args" src/HearTheGraph.java
@@ -30,8 +31,9 @@ void main(String... args) throws Exception {
         case "atlas"   -> save(atlas(3000, 16), "atlas.png");
         case "surface" -> surface(args.length > 1 ? Integer.parseInt(args[1]) : 64);
         case "flight"  -> flight(120);
+        case "census"  -> Census.run(4, 14, 24);
         case "bench"   -> Bench.run(SPECTRA);
-        default        -> IO.println("listen | atlas | surface [samples] | flight | bench");
+        default        -> IO.println("listen | atlas | surface [samples] | flight | census | bench");
     }
 }
 

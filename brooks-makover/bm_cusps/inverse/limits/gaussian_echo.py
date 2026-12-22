@@ -8,9 +8,10 @@ at l(m) has height c_m(S) - c_m(R) plus 1/q for every q-fold repetition of a sho
 
 Part 1 reads the heights at t = l(m) and rounds.  Part 2 varies blur, mesh and cutoff and also solves for the counts by
 least squares.  Part 3 repeats the readout for two further graphs with coarse P1 spectra.  Part 4 enumerates every
-connected cubic ribbon graph with 14 vertices and cusp widths (24, 14, 4) and removes those that disagree.  Part 5
-compares the weights h(r) of this window with those of the dual filters of Sec. 6.7.  Part 6 checks the number of graphs
-by random sampling.
+connected cubic ribbon graph with 14 vertices and cusp widths (24, 14, 4), removes those that disagree with the readout,
+and then shows without any spectrum that the exact counts up to trace 61 determine each of these graphs up to mirror
+image.  Part 5 compares the weights h(r) of this window with those of the dual filters of Sec. 6.7.  Part 6 checks the
+number of graphs by random sampling.
 The counts of the target graph enter only the comparison; the decoder uses the reference graph and the cusp widths.
 """
 from collections import Counter
@@ -173,10 +174,13 @@ def canonical(tau, mirror=False):
 def counts26(tau): return tuple(trace_multiplicities(list(tau), 26).values())
 
 
+def counts61(tau): return tuple(trace_multiplicities(list(tau), 61).values())
+
+
 def write(name, rows):
     OUT.mkdir(exist_ok=True)
     with open(OUT / name, 'w', newline='') as f:
-        w = csv.DictWriter(f, rows[0].keys()); w.writeheader(); w.writerows(rows)
+        w = csv.DictWriter(f, rows[0].keys(), lineterminator='\n'); w.writeheader(); w.writerows(rows)
 
 
 def weights(rmax=100.0, h=0.015):
@@ -289,7 +293,17 @@ def main():
         n = Counter(map(tuple, C[:, :M - 2])); u = sum(n[tuple(C[i, :M - 2])] == (1 if mirror[i] else 2) for i in range(len(keys)))
         rows.append(dict(traces_up_to=M, graphs=len(keys), determined=u, share=u / len(keys)))
         print(f'   traces up to {M:2d}: {u} of {len(keys)} graphs determined up to mirror image ({100 * u / len(keys):.1f} %)')
+    # the graphs still open at trace 26, with all traces up to 61 (exact integers; this proves the proposition of Sec. 6.8)
+    open26 = [i for i in range(len(keys)) if n[tuple(C[i])] != (1 if mirror[i] else 2)]
+    with mp.Pool() as pool: long = dict(zip(open26, pool.map(counts61, [keys[i] for i in open26], chunksize=8)))
+    for M in (32, 40, 50, 60, 61):
+        n = Counter(v[:M - 2] for v in long.values()); rest = [i for i, v in long.items() if n[v[:M - 2]] != (1 if mirror[i] else 2)]
+        u = len(keys) - len(rest); rows.append(dict(traces_up_to=M, graphs=len(keys), determined=u, share=u / len(keys)))
+        print(f'   traces up to {M:2d}: {u} of {len(keys)} graphs determined up to mirror image ({100 * u / len(keys):.2f} %)')
+        if M == 60: last = [(list(keys[i]), long[i][-1]) for i in rest]
     write('determined.csv', rows)
+    print('   open at trace 60, with the count at trace 61:', *last, sep='\n      ')
+    (OUT / 'last_pair.json').write_text(json.dumps([dict(tau=t, count_61=c) for t, c in last]))
     (OUT / 'summary.json').write_text(json.dumps(dict(rooted=leaves, graphs=len(keys), automorphisms={int(k): v for k, v in aut.items()},
         achiral=sum(mirror.values()), eps=EPS, heights={int(k): float(v) for k, v in H.items()}, heard=heard,
         true={int(k): int(v) for k, v in true[S].items() if k <= LAST}), indent=1))
