@@ -12,7 +12,7 @@ One small example, all the way round: from a ribbon graph to a cusped hyperbolic
 
 ![Genus-3 surface with three handles and three cusps](vis3d/cusp_funnels/genus3_cusp_funnels.png)
 
-*The worked example, built directly from the ribbon data: a sphere with three handles and three cusps of combinatorial length 24 (blue), 14 (orange) and 4 (green). Combinatorics and topology are exact, the Euclidean shape is illustrative.*
+*The worked example, built directly from the ribbon data: a sphere with three handles and three cusps of combinatorial length 24 (blue), 14 (orange) and 4 (green). Combinatorics and topology are exact, the Euclidean shape is illustrative.* Code: [`run_all.py`](vis3d/cusp_funnels/run_all.py); `python run_all.py --from 4` redraws the picture in about 15 seconds. The same surface [path traced in Java 28](java28/README.md): [`Studio.java`](java28/src/Studio.java).
 
 ## Results at a glance
 
@@ -112,6 +112,8 @@ The 21 black curves are the ideal edges. They cross a handle eight times in tota
 
 ![Fundamental domain in the Poincaré disk and unrolled cusps](fundamental_domain/genus3_fundamental_domain.png)
 
+Code: [`fundamental_domain.py`](fundamental_domain/fundamental_domain.py), a few seconds.
+
 **(a)** Thirteen of the 21 edges form a spanning tree. Developed along it with zero shear, each new triangle is the mirror image of its neighbour, and the 14 triangles tile an ideal 16-gon whose eight side pairings generate the deck group. Among about 4,000 trees that contain one edge of each double edge, the one with the smallest enclosing hyperbolic disk is used. Checked before drawing: the 16 ideal vertices form three cycles with 10, 5 and 1 polygon vertices carrying 24, 14 and 4 corners; the horocycles are tangent at the edge midpoints; the side pairings $d$ and $e$ (one per double edge) have trace 3 and axis length $\ell_2$; the pairing $c$ is parabolic and fixes the vertex of the $k=4$ cusp.
 
 **(b)** The three cusps unrolled with $t=\log y$, $`u=(x-k/2)e^{-t}`$. Since $`du\,dt=y^{-2}dx\,dy`$, areas are exact and the width at depth $t$ is the horocycle length $`ke^{-t}`$.
@@ -127,6 +129,8 @@ ds^2=dt^2+R(t)^2\,d\theta^2,\qquad R(t)=\frac{k\,e^{-t}}{2\pi}=\frac{k}{2\pi y}.
 A surface of revolution needs $|R'|\le1$, and $R'=-R$, so $k/y\le2\pi$: a horocycle longer than $2\pi$ cannot be a round circle. This is why Beltrami's pseudosphere ends at a rim of circumference $2\pi$. The $k=4$ cusp can be a piece of the pseudosphere throughout; $k=14$ and $k=24$ cannot be surfaces of revolution below $y=14/2\pi\approx2.23$ and $y=24/2\pi\approx3.82$.
 
 ![The three cusp neighbourhoods as ruffled surfaces](vis3d/cusp_mesh_embedding/cusp_neighbourhoods_mesh_embedding.png)
+
+Code: [`cusp_mesh_embedding.py`](vis3d/cusp_mesh_embedding/cusp_mesh_embedding.py), a few minutes.
 
 The pictures come from the mesh embedding of Lander et al. [[4]](#references): hyperbolic edge lengths (about 0.1) are the rest lengths of springs with short-range repulsion, plus bend springs with exact targets against mesh-scale crumpling. Start: the pseudosphere where possible, a cone opening downwards beyond the $2\pi$ horocycle; mesh up to $y=4k$. For $y\le k$ edge lengths are off by 0.02–0.03 % rms (at most 0.14 %), the median angle between neighbouring triangles is about 6°. Ruffles start exactly at horocycle length $2\pi$ and grow with the length (panel d). The shape is a local minimum, not unique: from a flat start the $k=24$ frill curls up around the horn.
 
@@ -223,6 +227,8 @@ $\overline S$ has purely discrete spectrum. For $h=0.08$ it starts with
 | 0.06 | 0.2319337 | 0.467614 |
 
 ![Refinement of both spectral problems](convergence.png)
+
+Code: [`make_figures.py`](make_figures.py).
 
 The two limits are not expected to agree: **compactification is not isospectral.** The right consistency questions are whether the topology stays genus 3 (yes), whether Gauss–Bonnet holds to mesh error (yes), whether the Liouville residual is small (yes, on all four meshes) and whether each problem converges on its own (yes, consistent with second order).
 
@@ -392,6 +398,8 @@ $(a,b,p)=(1.8,0.75,4)$ gives $T=2.55$ and $w=0.4972325992250564$, without fittin
 The column *Raw estimate* uses the smaller spectral endpoint of the pair as cutoff, the column $`r_{\max}=12`$ a fixed one. All eight round correctly (they share one reference, so they are not eight independent samples). Largest relative eigenpair residual: $`8.24\times10^{-9}`$ at standard depth, $`1.66\times10^{-7}`$ at depth 7; residuals do not bound the discretization error.
 
 ![Mesh refinement of the relative decoder](doc/figures/relative_decoder_convergence.png)
+
+Code: [`make_figures.py`](make_figures.py).
 
 The unconstrained fit $`\hat C_2(h)=1.997441+22.971021\,h^2`$ and the two-mesh Richardson value 2.002671 do not impose the truth. Increasing $`T_{\rm ext}`$ from 5.5 to 7 changes the raw estimate by $`7.71\times10^{-6}`$ ($`1.36\times10^{-5}`$ at fixed cutoff). Alternative filters $(1.85,0.65,4)$, $(1.90,0.65,6)$, $(1.65,0.90,4)$, $(1.80,0.75,8)$ give 2.046610, 2.068291, 2.025865, 2.084755. The earlier fallback-mesh pilot gave 2.328267, 2.234021, 2.186988 at $h=0.12, 0.10, 0.08$ and was less stable (one alternative filter rounded to three on the coarsest mesh). Parabolic two-edge cycles are invisible to the filter.
 
@@ -615,6 +623,8 @@ By (2), $E(t)$ is a sum of bells of width $\varepsilon$ at the lengths $`q\,\ell
 | 18 | 5.7745 | 4.061 | 4 | 4 | **2** |
 
 ![Echogram and remaining graphs](java28/images/echogram.png)
+
+Code: [`HearTheGraph.java`](java28/src/HearTheGraph.java); the same numbers in Python: [`gaussian_echo.py`](../bm_cusps/inverse/limits/gaussian_echo.py).
 
 The heights are never off by more than 0.061. **The last column answers the title question for this graph.** There are 44,105 connected cubic ribbon graphs with 14 vertices and cusp widths (24, 14, 4), up to isomorphism, 97 of them with a symmetry of order two. Both programs enumerate them all by filling in $\tau$ for the fixed face permutation (Java: [`Detective.java`](java28/src/Detective.java)). Exactly two of them have the loop counts heard up to trace 18: the graph of Step 1 and its mirror image, which no spectrum can tell apart. The count was checked by sampling: 8,439 hits among $6\times10^6$ random pairings give a mass $`\sum1/|\mathrm{Aut}|`$ of $44{,}232\pm481$, against 44,056.5 enumerated.
 

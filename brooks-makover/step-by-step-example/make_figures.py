@@ -323,5 +323,47 @@ fig.tight_layout(w_pad=2.5)
 fig.savefig(CONVERGENCE_OUT, dpi=400, bbox_inches="tight")
 plt.close(fig)
 print(f"Saved: {CONVERGENCE_OUT}")
+
+
+# ============================================================
+# 3. RELATIVE DECODER, MESH REFINEMENT (Sec. 6.3)
+# ============================================================
+# Input: the estimates at fixed r_max = 12 (column count_fixed_rmax), written by bm_cusps/inverse/evaluate_campaign.py:
+#   bm_cusps/inverse/campaign.csv               production meshes, h = 0.08, 0.06, 0.04
+#   bm_cusps/inverse/results/pilot_summary.csv  fallback pilot,    h = 0.12, 0.10, 0.08
+import csv
+import numpy as np
+
+INVERSE = Path(__file__).resolve().parent.parent / "bm_cusps" / "inverse"
+DECODER_OUT = Path(__file__).resolve().parent / "doc" / "figures" / "relative_decoder_convergence.png"
+
+
+def estimates(name):
+    with (INVERSE / name).open(newline="") as f:
+        rows = [r for r in csv.DictReader(f) if r["seed"] == "12" and float(r["depth"]) == 5.5]
+    return np.array(sorted((float(r["h"]), float(r["count_fixed_rmax"])) for r in rows)).T
+
+
+h_prod, c_prod = estimates("campaign.csv")
+h_pilot, c_pilot = estimates("results/pilot_summary.csv")
+slope, intercept = np.polyfit(h_prod ** 2, c_prod, 1)          # unconstrained: the truth, 2, is not imposed
+plt.rcdefaults()
+plt.rcParams["font.family"] = "DejaVu Sans"
+fig, (left, right) = plt.subplots(1, 2, figsize=(9, 3.3), layout="constrained")
+left.plot(h_prod, c_prod, "o-", label="Triangle")
+left.plot(h_pilot, c_pilot, "s--", label="Fallback pilot")
+left.set_xlabel("Mesh width $h$")
+right.plot(h_prod ** 2, c_prod, "o", color="C0")
+x = np.array([0, 0.0068])
+right.plot(x, intercept + slope * x, color="C0", label="Unconstrained fit")
+right.plot([0], [intercept], "x", color="C1", ms=8)
+right.set_xlabel("$h^2$")
+for ax in (left, right):
+    ax.axhline(2, ls=":", color="k")
+    ax.set_ylabel("Estimated multiplicity")
+    ax.legend(frameon=False)
+fig.savefig(DECODER_OUT, dpi=220)
+plt.close(fig)
+print(f"Saved: {DECODER_OUT.name}  (fit {intercept:.6f} + {slope:.6f} h^2)")
 print()
 print("Done.")

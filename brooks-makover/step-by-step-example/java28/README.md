@@ -4,6 +4,8 @@ Companion code to the article *Can You Hear a Graph? Java 28 Listens to 70,000 F
 
 ![Genus-3 surface with three cusps, path traced in Java](images/surface.png)
 
+*The surface of the graph from two sides, path traced in plain Java. Code: [`Studio.java`](src/Studio.java) (camera, light, path tracing) and [`Scene.java`](src/Scene.java) (mesh, materials, intersection). Quick preview, about half a minute:* `java "@java28.args" src/HearTheGraph.java surface 4`
+
 A graph with 14 nodes and 21 wires determines a hyperbolic surface with three handles and three cusps. The program gets only the **frequencies** of that surface (and a reference surface with known wiring), turns them into **echoes**, reads off **how many closed loops** of each length there are, and finds **the one graph** among 44,105 that fits, up to its mirror image.
 
 ## Run it
@@ -13,7 +15,8 @@ You need a JDK 28, for example an early-access build from [jdk.java.net/28](http
 ```bash
 java @java28.args src/HearTheGraph.java             # graph -> surface -> frequencies -> echoes -> graph
 java @java28.args src/HearTheGraph.java atlas       # images/atlas.png: the plane seen from inside
-java @java28.args src/HearTheGraph.java surface 64  # images/surface.png: path traced, 64 samples per pixel
+java @java28.args src/HearTheGraph.java surface 4   # images/surface.png: path traced, grainy preview, 30 seconds
+java @java28.args src/HearTheGraph.java surface 160 # exactly the picture above, 160 samples per pixel, about 15 minutes on two cores
 java @java28.args src/HearTheGraph.java flight      # images/flight/*.png: one lap along the shortest loop
 java @java28.args src/HearTheGraph.java census      # exact: do the loop counts always give the graph away?
 java @java28.args src/HearTheGraph.java bench       # the measurements below
@@ -61,11 +64,13 @@ Culprit: our graph
 
 ![Echogram and remaining suspects](images/echogram.png)
 
+Code: [`Echo.java`](src/Echo.java) (the numbers) and [`EchoChart.java`](src/EchoChart.java) (the drawing).
+
 Top: the sound of the unknown surface as a function of time. A closed loop of length ℓ returns an echo at time ℓ, and the peak height counts the loops. Bottom: how many graphs with the same cusps are still possible after each echo.
 
 | ![The hyperbolic plane tiled by the 14 triangles](images/atlas.png) | ![One lap along the shortest loop](images/flight.gif) |
 |---|---|
-| Every pixel walks through the graph until it is home. Blue, orange, green: the cusps of length 24, 14, 4. White: the core. Gold: copies of the shortest loops. | One lap along the shortest loop, length 2 arcosh(3/2) = 1.9248. The last frame continues into the first. |
+| Every pixel walks through the graph until it is home. Blue, orange, green: the cusps of length 24, 14, 4. White: the core. Gold: copies of the shortest loops. Code: [`Atlas.java`](src/Atlas.java), argument `atlas`. | One lap along the shortest loop, length 2 arcosh(3/2) = 1.9248. The last frame continues into the first. Code: [`Atlas.java`](src/Atlas.java), argument `flight`. |
 
 ## Files
 

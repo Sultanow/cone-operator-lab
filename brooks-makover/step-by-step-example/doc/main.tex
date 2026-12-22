@@ -8,6 +8,8 @@
 \usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.17}
 \newcommand{\Sbar}{\overline S}
+% \code{path below brooks-makover/}{text}: link to the script behind a figure
+\DeclareRobustCommand{\code}[2]{\href{https://github.com/Sultanow/cone-operator-lab/blob/main/brooks-makover/#1}{\nolinkurl{#2}}}
 \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
 \title{\textbf{Hearing the Graph?}\\A Pencil-and-Paper Walk Through One Genus-3 Brooks--Makover Surface}
 
@@ -72,7 +74,7 @@ The repeated pairs $(4,13)$ and $(6,10)$ are double edges.  The cyclic order $s=
 \begin{figure}[h]
 \centering
 \IfFileExists{figures/ribbon_graph.png}{\includegraphics[width=.62\textwidth]{figures/ribbon_graph.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/ribbon_graph.png}}}}}
-\caption{Underlying trivalent multigraph of the worked example.  The ribbon structure is the fixed cyclic order $0\to1\to2\to0$ at every vertex. The two short 2-cycles (double edges) are highlighted in red and green.}
+\caption{Underlying trivalent multigraph of the worked example.  The ribbon structure is the fixed cyclic order $0\to1\to2\to0$ at every vertex. The two short 2-cycles (double edges) are highlighted in red and green. Code: \code{step-by-step-example/make_figures.py}{make_figures.py}.}
 \label{fig:ribbon-graph}
 \end{figure}
 
@@ -162,7 +164,7 @@ The black curves are the $21$ ideal edges. Each runs from cusp to cusp, eight ti
 \begin{figure}[h]
 \centering
 \IfFileExists{figures/genus3_cusp_funnels.png}{\includegraphics[width=\textwidth]{figures/genus3_cusp_funnels.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/genus3_cusp_funnels.png}}}}}
-\caption{Three-dimensional visualization generated directly from the ribbon data of the worked example ($n=7$, seed $12$); (a) and (b) show opposite sides. The compact core is a sphere with three handles; the cusps are horns of combinatorial length $k=24$ (blue), $14$ (orange) and $4$ (green). Black curves: the $21$ ideal edges, continuing inside each horn as $k$ meridians. Rings on the horns: horocycles $y=2,4,8,16$ (length $k/y$); red: the truncation horocycle $y=Y$ of Sec.~3.1 ($L\approx1$), beyond which the tail is drawn lighter. Radii are drawn $\propto y^{-1/2}$ for legibility; the transparent boundary of Sec.~3.3 lies further out at $Y'$ and is not shown. Only combinatorics and topology are exact; the Euclidean shape does not represent the hyperbolic metric.}
+\caption{Three-dimensional visualization generated directly from the ribbon data of the worked example ($n=7$, seed $12$); (a) and (b) show opposite sides. The compact core is a sphere with three handles; the cusps are horns of combinatorial length $k=24$ (blue), $14$ (orange) and $4$ (green). Black curves: the $21$ ideal edges, continuing inside each horn as $k$ meridians. Rings on the horns: horocycles $y=2,4,8,16$ (length $k/y$); red: the truncation horocycle $y=Y$ of Sec.~3.1 ($L\approx1$), beyond which the tail is drawn lighter. Radii are drawn $\propto y^{-1/2}$ for legibility; the transparent boundary of Sec.~3.3 lies further out at $Y'$ and is not shown. Only combinatorics and topology are exact; the Euclidean shape does not represent the hyperbolic metric. Code: \code{step-by-step-example/vis3d/cusp_funnels/run_all.py}{vis3d/cusp_funnels/run_all.py} (option \texttt{-{}-from 4} redraws the figure from the stored layout); a path-traced version in Java~28: \code{step-by-step-example/java28/src/Studio.java}{java28/src/Studio.java}.}
 \label{fig:genus3-3d}
 \end{figure}
 
@@ -176,7 +178,7 @@ Panel~(b) unrolls the three cusp neighbourhoods. With $t=\log y$ and $u=(x-k/2)\
 \begin{figure}[p]
 \centering
 \IfFileExists{figures/genus3_fundamental_domain.pdf}{\includegraphics[width=.92\textwidth]{figures/genus3_fundamental_domain.pdf}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/genus3_fundamental_domain.pdf}}}}}
-\caption{Supplementary intrinsic picture of the worked example ($n=7$, seed $12$). (a) Fundamental domain in the Poincar\'e disk, drawn exactly. The $14$ ideal triangles, numbered as the graph vertices of Figure~\ref{fig:ribbon-graph} and developed with zero shear along a spanning tree, tile an ideal $16$-gon (black); sides with equal letters are identified. Shaded: canonical cusp neighbourhoods $y\geq1$ of the cusps $k=24$ (blue), $14$ (orange) and $4$ (green), with thin horocycles at $y=2,4,8,16$. Red: truncation horocycles $y=Y$ of Sec.~3.1; at the $k=24$ cusp they are too small to be seen. Grey: the ideal edges. Purple: the two shortest closed geodesics (length $\ell_2=2\operatorname{arcosh}(3/2)$, Sec.~6.2), whose side pairings $d$ and $e$ have trace $3$. (b) The three cusp neighbourhoods unrolled with exact areas and horocycle lengths, $u=(x-k/2)e^{-t}$, $t=\log y$. Grey curves: the $k$ ideal edges entering each cusp; red: $y=Y$ (length $L\approx1$); dashed: beginning of the removed tail. The square has the area $14(\pi-3)\approx1.98$ of the compact core.}
+\caption{Supplementary intrinsic picture of the worked example ($n=7$, seed $12$). (a) Fundamental domain in the Poincar\'e disk, drawn exactly. The $14$ ideal triangles, numbered as the graph vertices of Figure~\ref{fig:ribbon-graph} and developed with zero shear along a spanning tree, tile an ideal $16$-gon (black); sides with equal letters are identified. Shaded: canonical cusp neighbourhoods $y\geq1$ of the cusps $k=24$ (blue), $14$ (orange) and $4$ (green), with thin horocycles at $y=2,4,8,16$. Red: truncation horocycles $y=Y$ of Sec.~3.1; at the $k=24$ cusp they are too small to be seen. Grey: the ideal edges. Purple: the two shortest closed geodesics (length $\ell_2=2\operatorname{arcosh}(3/2)$, Sec.~6.2), whose side pairings $d$ and $e$ have trace $3$. (b) The three cusp neighbourhoods unrolled with exact areas and horocycle lengths, $u=(x-k/2)e^{-t}$, $t=\log y$. Grey curves: the $k$ ideal edges entering each cusp; red: $y=Y$ (length $L\approx1$); dashed: beginning of the removed tail. The square has the area $14(\pi-3)\approx1.98$ of the compact core. Code: \code{step-by-step-example/fundamental_domain/fundamental_domain.py}{fundamental_domain.py}.}
 \label{fig:fundamental-domain}
 \end{figure}
 
@@ -194,7 +196,7 @@ Figure~\ref{fig:cusp-embedding} shows the result. The threshold appears where th
 \begin{figure}[htbp]
 \centering
 \IfFileExists{figures/cusp_neighbourhoods_mesh_embedding.png}{\includegraphics[width=\textwidth]{figures/cusp_neighbourhoods_mesh_embedding.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/cusp_neighbourhoods_mesh_embedding.png}}}}}
-\caption{The three cusp neighbourhoods of the worked example, embedded in $\mathbb R^3$ with their hyperbolic metric by mesh embedding \cite{Lander2026}: (a) $k=24$, (b) $k=14$, (c) $k=4$, each at its own scale and in the cusp colours of Figures~\ref{fig:genus3-3d} and~\ref{fig:fundamental-domain}. Coloured: $1\le y\le k$; red: truncation horocycle $y=k$ (length $1$); grey: the part $k<y\le4k$ that the truncation removes. Black dashed ring: horocycle of length $2\pi$ ($y=k/2\pi$). (d) Ruffle amplitude of each horocycle, the rms distance of its vertices from their best-fitting plane divided by their mean distance from its centre, against its length $k/y$; dashed: $2\pi$.}
+\caption{The three cusp neighbourhoods of the worked example, embedded in $\mathbb R^3$ with their hyperbolic metric by mesh embedding \cite{Lander2026}: (a) $k=24$, (b) $k=14$, (c) $k=4$, each at its own scale and in the cusp colours of Figures~\ref{fig:genus3-3d} and~\ref{fig:fundamental-domain}. Coloured: $1\le y\le k$; red: truncation horocycle $y=k$ (length $1$); grey: the part $k<y\le4k$ that the truncation removes. Black dashed ring: horocycle of length $2\pi$ ($y=k/2\pi$). (d) Ruffle amplitude of each horocycle, the rms distance of its vertices from their best-fitting plane divided by their mean distance from its centre, against its length $k/y$; dashed: $2\pi$. Code: \code{step-by-step-example/vis3d/cusp_mesh_embedding/cusp_mesh_embedding.py}{cusp_mesh_embedding.py}.}
 \label{fig:cusp-embedding}
 \end{figure}
 
@@ -338,7 +340,7 @@ $h$ & $\lambda_1(S)$ & $\lambda_1(\Sbar)$\\
 \begin{figure}[h]
 \centering
 \IfFileExists{figures/convergence.png}{\includegraphics[width=\textwidth]{figures/convergence.png}}{\fbox{\parbox{.75\textwidth}{\centering Figure file not supplied: \\ \texttt{\detokenize{figures/convergence.png}}}}}
-\caption{Refinement of the cusped and compact spectral problems (native v0.4.5 runs, $h=0.12$, $0.10$, $0.08$, $0.06$). (a) First $L^2$ eigenvalue of the cusped surface from the exact cusp DtN; (b) first positive eigenvalue of the compactification. The horizontal axis is linear in $h^2$; the open marker is the Richardson extrapolation of the two finest meshes. Each sequence is internally stable; the two limits are not expected to coincide.}
+\caption{Refinement of the cusped and compact spectral problems (native v0.4.5 runs, $h=0.12$, $0.10$, $0.08$, $0.06$). (a) First $L^2$ eigenvalue of the cusped surface from the exact cusp DtN; (b) first positive eigenvalue of the compactification. The horizontal axis is linear in $h^2$; the open marker is the Richardson extrapolation of the two finest meshes. Each sequence is internally stable; the two limits are not expected to coincide. Code: \code{step-by-step-example/make_figures.py}{make_figures.py}.}
 \label{fig:convergence}
 \end{figure}
 
@@ -628,7 +630,7 @@ All eight estimates round correctly. The reference is shared, so these compariso
 \begin{figure}[ht]
  \centering
  \includegraphics[width=.94\linewidth]{figures/relative_decoder_convergence.png}
- \caption{Seed $12$ versus reference $5946$ at fixed $r_{\max}=12$. Left: fallback and production mesh refinement. Right: unconstrained linear fit in $h^2$ to the three production points. The dotted line marks the independently enumerated count.}
+ \caption{Seed $12$ versus reference $5946$ at fixed $r_{\max}=12$. Left: fallback and production mesh refinement. Right: unconstrained linear fit in $h^2$ to the three production points. The dotted line marks the independently enumerated count. Code: \code{step-by-step-example/make_figures.py}{make_figures.py}.}
  \label{fig:relative-decoder}
 \end{figure}
 At standard depth, the finest raw estimate is $2.034185$ (relative error $1.71\%$). Fitting the three fixed-cutoff estimates to $C^*+ch^2$ gives
@@ -965,7 +967,7 @@ All sixteen heights round to the enumerated multiplicities; the largest error is
 \end{scope}
 \end{groupplot}
 \end{tikzpicture}
-\caption{Top: the echogram $E(t)$ of seed $12$, with the computed echogram of the reference graph added, from $70{,}057$ certified eigenvalues ($\varepsilon=0.035$, P2, $h=0.015$). Numbers give the multiplicity $c_m$ at each possible length $\ell(m)$, $m=3,\dots,18$, and the contribution of repeated geodesics. Bottom: number of connected cubic ribbon graphs with $14$ vertices and cusp widths $24,14,4$ that agree with all multiplicities read off so far. The two graphs left at the end are the example graph and its mirror image.}
+\caption{Top: the echogram $E(t)$ of seed $12$, with the computed echogram of the reference graph added, from $70{,}057$ certified eigenvalues ($\varepsilon=0.035$, P2, $h=0.015$). Numbers give the multiplicity $c_m$ at each possible length $\ell(m)$, $m=3,\dots,18$, and the contribution of repeated geodesics. Bottom: number of connected cubic ribbon graphs with $14$ vertices and cusp widths $24,14,4$ that agree with all multiplicities read off so far. The two graphs left at the end are the example graph and its mirror image. Code: \code{bm_cusps/inverse/limits/gaussian_echo.py}{gaussian_echo.py}; in Java~28: \code{step-by-step-example/java28/src/HearTheGraph.java}{java28/src/HearTheGraph.java}.}
 \label{fig:echogram}
 \end{figure}
 
@@ -1155,7 +1157,7 @@ Result & Repository location\\
 \bottomrule
 \endlastfoot
 Ribbon graph and multigraph picture (Fig.~\ref{fig:ribbon-graph}) & Script: \path|step-by-step-example/make_figures.py|\newline Figure: \path|step-by-step-example/ribbon_graph.png|\\\addlinespace[2pt]
-Three-dimensional cusp funnels (Fig.~\ref{fig:genus3-3d}) & Script: \path|step-by-step-example/vis3d/cusp_funnels/run_all.py|\newline Mesh: \path|genus3_cusp_funnels.obj|, \path|genus3_cusp_funnels.stl|\\\addlinespace[2pt]
+Three-dimensional cusp funnels (Fig.~\ref{fig:genus3-3d}) & Script: \path|step-by-step-example/vis3d/cusp_funnels/run_all.py|\newline Mesh: \path|genus3_cusp_funnels.obj|, \path|genus3_cusp_funnels.stl|\newline Path-traced version: \path|step-by-step-example/java28/src/Studio.java|\\\addlinespace[2pt]
 Fundamental domain in the Poincar\'e disk (Fig.~\ref{fig:fundamental-domain}) & Script: \path|step-by-step-example/fundamental_domain/fundamental_domain.py|\newline Figure: \path|step-by-step-example/fundamental_domain/genus3_fundamental_domain.pdf|\\\addlinespace[2pt]
 Cusp neighbourhoods with their metric (Sec.~2.3, Fig.~\ref{fig:cusp-embedding}) & Script: \path|step-by-step-example/vis3d/cusp_mesh_embedding/cusp_mesh_embedding.py|\newline Meshes: \path|cusp_k24.obj|, \path|cusp_k14.obj|, \path|cusp_k4.obj|\newline Figure: \path|cusp_neighbourhoods_mesh_embedding.png|\\\addlinespace[2pt]
 Refinement of the cusped and compact problems (Secs.~3--5, Fig.~\ref{fig:convergence}) & Runs: \path|bm_cusps/results_native/genus3_n7_seed12_h*_neig40.json| (native v0.4.5)\newline Script: \path|step-by-step-example/make_figures.py|\newline Figure: \path|step-by-step-example/convergence.png|\\\addlinespace[2pt]
@@ -1163,7 +1165,7 @@ Weyl slope and heat-trace constant, nested cutoffs (Secs.~6.1--6.1a) & Runs: \pa
 One-form Hodge Laplacian on the compact meshes (Sec.~6.1b) & Script: \path|bm_cusps/compact/hodge1.py|\newline Results: \path|compact/hodge1.json|, \path|compact/compact_hodge_vs_scalar.csv|\\\addlinespace[2pt]
 Cellular Hodge check, cone metric, worked examples (Secs.~6.1b--6.1d) & Script: \path|inverse/limits/pencil_checks.py|\\\addlinespace[2pt]
 Ribbon-word enumeration and trace multiplicities (Sec.~6.2) & Script: \path|inverse/limits/ribbon.py|\\\addlinespace[2pt]
-Relative Selberg filter, trace~3, controls (Sec.~6.3, Fig.~\ref{fig:relative-decoder}) & Jobs: \path|inverse/slurm/relative.sbatch| with \path|pilot.tsv|\newline Spectra: \path|inverse/results/{target,reference,control0,control1}_h0*.json|\newline Decodes: \path|inverse/results/decode_h0*.json|, \path|ground_truth.json|\\\addlinespace[2pt]
+Relative Selberg filter, trace~3, controls (Sec.~6.3, Fig.~\ref{fig:relative-decoder}) & Jobs: \path|inverse/slurm/relative.sbatch| with \path|pilot.tsv|\newline Spectra: \path|inverse/results/{target,reference,control0,control1}_h0*.json|\newline Decodes: \path|inverse/results/decode_h0*.json|, \path|ground_truth.json|\newline Figure: \path|step-by-step-example/make_figures.py|\\\addlinespace[2pt]
 Five-length inversion (Sec.~6.3, Table~\ref{tab:multi-extrap}) & Jobs: \path|inverse/slurm/relative.sbatch| with \path|lengths.tsv|\newline Spectra: \path|inverse/cluster_results/n7_s*_h*_d*_N*.json| (16 files)\newline Evaluation: \path|inverse/evaluate_campaign.py|, \path|inverse/evaluate_lengths.py|\newline Tables: \path|inverse/campaign.csv|, \path|inverse/lengths_campaign.csv|\\\addlinespace[2pt]
 Sunada pair and ambiguity study (Sec.~6.4) & Scripts: \path|inverse/limits/gassmann_pair.py|, \path|inverse/limits/ambiguity_study.py|\newline Data: \path|inverse/limits/gassmann_pair.json|, \path|inverse/limits/ambiguity_n7.json|\\\addlinespace[2pt]
 Dual filters and P1 requirements (Sec.~6.5) & Scripts: \path|inverse/limits/chirp_model.py|, \path|real_test_meshes.py|, \path|requirements.py|\newline Data: \path|inverse/limits/real_test_meshes.json|, \path|inverse/limits/requirements.json|\\\addlinespace[2pt]
