@@ -9,6 +9,7 @@ Code, data and notebooks for a series of studies in spectral geometry: how much 
 | folder | topic | paper |
 |--------|-------|-------|
 | [**ellipsoid-benchmark**](ellipsoid-benchmark) | Benchmark of eigensolvers for large Dirichlet spectra on a triaxial ellipsoid (FEM–ARPACK, SLEPc spectrum slicing, stretched spectral Galerkin, gap-free block-Hankel); Weyl-based reverse geometry and inertia certification | *Hearing Ellipsoids*, AppliedMath 6 (2026), 179 |
+| [**ellipsoid-three-levels**](ellipsoid-three-levels) | Two different ellipsoids with the same first, second and fourth Dirichlet eigenvalue: exact pairs of boxes by hand, the mechanism, and a computer-assisted proof | preprint in README form (2026) |
 | [**rectangle-and-box**](rectangle-and-box) | Side lengths of a planar rectangle and of a 3D box from their Dirichlet eigenvalues: Fourier analysis of the spectral fluctuations, heat-trace fit and cubic reconstruction | *Hearing the Sides*, arXiv:2511.23047 (2025); *Hearing the Edges*, Axioms 15 (2026), 284 |
 | [**conformal-twin-lab-ipc**](conformal-twin-lab-ipc) | Mizhaev's genus-three polyhedron and its circle-packing hyperbolic twin: certified radii, discretely conformal embedding with IPC contact handling, Alexandrov-type search | *Reversible Hyperbolization of a Genus Three Polyhedron* (manuscript in `paper/`) |
 | [**brooks-makover**](brooks-makover) | Random Brooks–Makover surfaces: spectral gap of the cusped surface versus its compactification, conformal factor near the cusps, independent hyperbolic validation suite (documentation in `bm_cusps/README.md` and `validation/README.md`) | research code |
@@ -30,6 +31,7 @@ BibTeX entries are in the README of each folder.
 ```text
 cone-operator-lab/
 ├── ellipsoid-benchmark/          # Hearing Ellipsoids: Python package, Slurm jobs, scripts, notebooks
+├── ellipsoid-three-levels/       # Three Levels, Two Ellipsoids: a pair that shares levels 1, 2 and 4
 ├── rectangle-and-box/            # Hearing the Sides and Hearing the Edges: notebooks, modules, data
 ├── conformal-twin-lab-ipc/       # genus-three polyhedron and its hyperbolic twin
 ├── brooks-makover/               # Brooks–Makover surfaces, cusps and compactification
