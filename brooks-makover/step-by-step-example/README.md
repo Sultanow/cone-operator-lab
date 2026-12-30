@@ -811,6 +811,8 @@ Spectra are JSON files with schema `bm-relative-dirichlet-v1`: mesh width, trunc
 | Cluster environment | [`setup_slepc_env.sh`](../bm_cusps/inverse/slurm/setup_slepc_env.sh) | PETSc/SLEPc, MUMPS, Open MPI |
 | **Gaussian echoes and graph search (6.8)** | [`gaussian_echo.py`](../bm_cusps/inverse/limits/gaussian_echo.py), Java 28: [`java28/src/`](java28/src) | [`gaussian_echo/`](../bm_cusps/inverse/limits/gaussian_echo) (CSV and JSON), [`java28/images/`](java28/images) |
 
+**License.** Code, data and figures in [`brooks-makover`](..) are under the [MIT license](../LICENSE). The manuscript in [`doc/`](doc) is not covered by it.
+
 ## Take-away
 
 1. **The ribbon graph already determines the topology**: cusp cycles plus Euler characteristic give genus 3 exactly.

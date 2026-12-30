@@ -5,7 +5,7 @@ import java.util.function.DoubleSupplier;
 
 /**
  * Three small experiments behind the numbers in the article. Single thread, median of several rounds after warm-up.
- * Not JMH: good for factors, not for percentages.
+ * Not JMH: the allocation figures are robust, the times depend on the machine.
  */
 final class Bench {
 

@@ -1,10 +1,10 @@
 # Can you hear a graph? The round trip in Java 28
 
-Companion code to the article *Can You Hear a Graph? Java 28 Listens to 70,000 Frequencies* (German: *Kann man einen Graphen hören? Java 28 lauscht 70.000 Frequenzen*), written for JAVAPRO. Pure Java, no libraries, no build tool. The mathematics is explained step by step [one folder up](../README.md).
+Companion code to the article *Can You Hear a Graph? Java 28 Listens to 70,000 Frequencies* (German: *Kann man einen Graphen hören? Java 28 lauscht 70.000 Frequenzen*), written for JAVAPRO. Pure Java, no external libraries, no build tool. Two inputs are precomputed: the frequencies (finite elements on a cluster) and the triangle mesh of the picture below (Python with NumPy and SciPy). The mathematics is explained step by step [one folder up](../README.md).
 
 ![Genus-3 surface with three cusps, path traced in Java](images/surface.png)
 
-*The surface of the graph from two sides, path traced in plain Java. Code: [`Studio.java`](src/Studio.java) (camera, light, path tracing) and [`Scene.java`](src/Scene.java) (mesh, materials, intersection). Quick preview, about half a minute:* `java "@java28.args" src/HearTheGraph.java surface 4`
+*The surface of the graph from two sides, path traced in plain Java. Black: the 21 seams. Gold: the two shortest closed loops. Red: here the circumference of a horn has shrunk to about 1; the spectra belong to a surface whose horns are cut off far beyond these rings. Code: [`Studio.java`](src/Studio.java) (camera, light, path tracing) and [`Scene.java`](src/Scene.java) (mesh, materials, intersection). Quick preview, about half a minute:* `java "@java28.args" src/HearTheGraph.java surface 4`
 
 A graph with 14 nodes and 21 wires determines a hyperbolic surface with three handles and three cusps. The program gets only the **frequencies** of that surface (and a reference surface with known wiring), turns them into **echoes**, reads off **how many closed loops** of each length there are, and finds **the one graph** among 44,105 that fits, up to its mirror image.
 
@@ -21,6 +21,8 @@ java @java28.args src/HearTheGraph.java flight      # images/flight/*.png: one l
 java @java28.args src/HearTheGraph.java census      # exact: do the loop counts always give the graph away?
 java @java28.args src/HearTheGraph.java bench       # the measurements below
 ```
+
+The file [`java28.args`](java28.args) contains the launch options `--enable-preview --add-modules jdk.incubator.json,jdk.incubator.vector`. Without them the sources do not compile: value records are a preview feature in JDK 28, the JSON API and the Vector API are incubator modules.
 
 In PowerShell, put the argument file in quotes: `java "@java28.args" src/HearTheGraph.java`. With `-Dlang=de` before the file name, the chart is labelled in German and saved as [`echogram_de.png`](images/echogram_de.png).
 
@@ -66,7 +68,7 @@ Culprit: our graph
 
 Code: [`Echo.java`](src/Echo.java) (the numbers) and [`EchoChart.java`](src/EchoChart.java) (the drawing).
 
-Top: the sound of the unknown surface as a function of time. A closed loop of length ℓ returns an echo at time ℓ, and the peak height counts the loops. Bottom: how many graphs with the same cusps are still possible after each echo.
+Top: the sound of the unknown surface as a function of time. A closed loop of length ℓ returns an echo at time ℓ, and the peak height counts the loops. The labels +1 and +2/3 mark the second and third lap of the two shortest loops, which count one half and one third each; the program subtracts them before it rounds. Bottom: how many graphs with the same cusps are still possible after each echo.
 
 | ![The hyperbolic plane tiled by the 14 triangles](images/atlas.png) | ![One lap along the shortest loop](images/flight.gif) |
 |---|---|
@@ -92,7 +94,7 @@ Top: the sound of the unknown surface as a function of time. A closed loop of le
 
 ## Measurements
 
-JDK 28 build 28+29 compiled from source, 2 vCPUs (Intel Xeon, 2.1 GHz, AVX-512), after warm-up. Not JMH: good for factors, not for percentages.
+JDK 28 build 28+29 compiled from source, 2 vCPUs (Intel Xeon, 2.1 GHz, AVX-512), after warm-up: every task runs twice as often as it is measured, and only the second half counts. Not JMH. **The allocation figures are robust, the times hold only for this machine.** On an Apple M2 Max the JAVAPRO editors measured the same allocation (44.2 MB versus 0 bytes), but other speedups: 1.2 instead of 1.8 for value records, 4.9 instead of 7.8 for the clock hands and 2.0 instead of 2.3 for the Vector API (two doubles per register instead of eight).
 
 | | Time | Allocated |
 |---|---:|---:|
@@ -118,6 +120,8 @@ One thread; median and range over five JVM runs.
 
 ## How the readout works
 
+The complete surface with its endless horns has a continuous spectrum above λ = 1/4. The spectra used here belong to the truncated surface: the horns are cut where their circumference is $`e^{-7}\approx0.0009`$, with a Dirichlet condition at the cut ([section 6.7](../README.md#67-certified-spectra-up-to-r--100)). The certificate that no eigenvalue is missing refers to the discretized problem.
+
 For eigenvalues λ = 1/4 + r² and a blur ε = 0.035 the program sums
 
 ```math
@@ -127,3 +131,7 @@ E(t)=\frac{2\varepsilon\sqrt{2\pi}\,\sinh(t/2)}{t}\Bigl[\sum_j\cos(r_jt)\,e^{-\v
 By Selberg's trace formula, $`E`$ is a sum of bells at the lengths $`2\,\mathrm{arcosh}(m/2)`$ of closed loops, with height one per loop and $`1/q`$ for its $`q`$-th lap. The horns contribute equally on both sides and cancel. Details, controls and limits: [section 6.8](../README.md#68-gaussian-echoes-single-out-the-graph).
 
 This is numerical evidence for one graph, not a proof. 96 percent of the 44,105 graphs (42,527) are determined by the same 16 numbers up to mirror image, and all of them by the exact counts up to trace 61 (`census`). But for 28 nodes there are pairs that no such method can separate ([section 6.4](../README.md#64-what-cannot-be-heard-the-ribbon-graph-itself)).
+
+## License
+
+MIT, see [`LICENSE`](../../LICENSE). Rewire the graph, change the code, pass it on.
